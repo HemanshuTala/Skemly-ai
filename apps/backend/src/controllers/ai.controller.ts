@@ -12,7 +12,7 @@ import { DiagramIR, DiagramType } from '../modules/domain/diagram-ir.types';
 
 /**
  * §4.4 AI Features Controller
- * Claude API integration for diagram generation, explanation, and improvement
+ * Groq LLM integration for diagram generation, explanation, review, tradeoffs, and improvement
  */
 
 /**

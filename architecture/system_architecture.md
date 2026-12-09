@@ -28,7 +28,7 @@ graph TD
     end
 
     subgraph AI & Services Layer
-        LLM[Groq / OpenAI Providers]
+        LLM[Groq LLM Providers]
         Storage[AWS S3 Export Bucket]
         Razorpay[Razorpay Payment API]
     end
@@ -51,11 +51,11 @@ graph TD
 The frontend is a React application built with TypeScript and Vite. It is designed to run in a single-page app framework, emphasizing visual quality, smoothness, and lightweight operations.
 
 ### Key Technologies
-*   **Vite**: Dev server, compiler, and build bundler. Configured with a socket proxy to seamlessly route `/api` and `/socket.io` calls to the Express backend.
-*   **React Flow**: Renders the infinite zoom-and-pan diagram canvas. Supports custom-defined drag-align nodes (e.g. sequence nodes, flow diagram rectangles, databases, groups).
-*   **Zustand**: Handles low-latency state updates (like dragging nodes, changing color styling, adding text coordinates) outside the React render loop to avoid performance lag.
-*   **Tailwind CSS v4 & Custom Themes**: Implements a curated premium dark palette (using custom properties like `--color-canvas: #09090b` and `--color-surface: #27272a`). Features custom overlays and border gradients.
-*   **GSAP & Framer Motion**: Power UI transitions, dashboard slide-ins, and magnetic button feedback to make the app feel tactile.
+*   **Vite**: Dev server, compiler, and build bundler. Proxies `/api` (excluding `/api-docs` SPA route) and `/socket.io` calls to the Express backend on port `5000`.
+*   **React Flow**: Renders the infinite zoom-and-pan diagram canvas with drag-and-drop Shapes palette, `QuickAddOverlay`, resizable shapes, and tight bounds PNG/SVG snapshot export.
+*   **Zustand**: Handles low-latency state updates outside the React render loop to avoid performance lag.
+*   **Tailwind CSS v4 & Monochrome Zinc Theme**: Implements a high-contrast Black & White dark studio palette (`--color-canvas: #09090b`, `--color-primary: #ffffff`, `--color-surface: #0d0d10`).
+*   **GSAP & Framer Motion**: Power UI transitions, dashboard slide-ins, and modal feedback.
 
 ---
 
@@ -76,10 +76,10 @@ The backend is built as a REST API on Node.js using Express. It coordinates oper
 ## 4. Database & Cache Topology (MongoDB & Redis)
 
 ### MongoDB Atlas Cluster
-MongoDB stores the persistent application schemas.
-*   **Diagram Schema**: Maintains title, type, version counts, parent workspace, array of node positions/data, and array of connection edges.
+MongoDB stores persistent application schemas (`User`, `Workspace`, `Project`, `Diagram`, `DiagramVersion`, `Note`, `Comment`, `Template`, `AuditLog`). `connectDB()` enforces IPv4 (`family: 4`) and explicit selection/socket timeouts (`serverSelectionTimeoutMS: 10000`, `socketTimeoutMS: 45000`) for reliable Atlas TLS handshakes.
+*   **Diagram Schema**: Maintains title, type, version counts, parent workspace, array of node positions/data, connection edges, and traceability `requirements`.
 *   **Workspace Schema**: Links users to teams, permissions, and payment plans.
-*   **Billing/User Schema**: Tracks user roles, plan tiers (`free`, `pro`), and payment transactions.
+*   **Billing/User Schema**: Tracks user roles, plan tiers (`free`, `starter`, `basic`, `pro`, `enterprise`), AI usage quotas, and active refresh sessions.
 
 ### Redis Cache & BullMQ Queue
 Redis is used for caching session values and running export tasks in the background.
@@ -101,10 +101,10 @@ The system models diagrams as a unified JSON structure (`DiagramIR`) containing:
 *   `layout` (viewport zoom/coordinates)
 
 ### AI Providers and Repair Logic
-*   **AI Provider Registry**: Dynamically configures the provider (e.g. `groq` or a `mock` developer environment test suite).
+*   **AI Provider Registry & Model Fallback**: Supports `groq` (default) and `mock` (`AI_PROVIDER=mock`). Both `AIService` and `GroqLLMProvider` default to `GROQ_MODEL` (`openai/gpt-oss-120b`) with automatic fallback across `qwen/qwen3.8-27b` and `openai/gpt-oss-20b` on `404`/`429` provider responses.
 *   **Diagram Validation & Repair**:
-    *   **Constraints Check**: Validates layout bounds and targets.
-    *   **Repair Loop**: If the AI-generated diagram violates JSON schema rules or target connection matches, a secondary AI repair prompt corrects syntax and layout errors before sending the payload to the frontend canvas.
+    *   **Constraints Check**: Validates layout bounds, duplicate IDs, dangling edges, and architectural hazards via `validateDiagram` / `critiqueArchitecture`.
+    *   **Repair Loop**: Bounded repair (`repairDiagram` / `repairAISyntaxLoop`, max 3 iterations) repairs malformed tokens and dangling edges before rendering or returning payloads.
 
 ---
 

@@ -74,4 +74,19 @@ describe('Frontend Diagram Domain Engine Tests', () => {
     assert.ok(report.critiques.some(c => c.title.includes('Single Point of Failure')), 'Should flag SPOF bottleneck');
     assert.ok(report.score < 100, 'Score should be penalized for architecture flaws');
   });
+
+  it('Arrow Syntax Parser: parses dashed (-.->), bold (==>), simple (->), and piped-label arrows', () => {
+    const graph = parseSyntaxToGraph(`[CDN] -.-> [Load Balancer]
+[Client] ==> [API Gateway]
+[API Gateway] -->|HTTPS| [Order Service]
+[Order Service] -> [[Order DB]]`);
+
+    assert.strictEqual(graph.nodes.length, 6);
+    assert.strictEqual(graph.edges.length, 4);
+    assert.ok(!graph.nodes.some((n) => String(n.data?.label).includes('-.->')));
+    const dashed = graph.edges.find((e) => e.source === 'cdn' && e.target === 'load-balancer');
+    assert.ok(dashed?.style?.strokeDasharray, 'Dashed arrow should set strokeDasharray');
+    const labeled = graph.edges.find((e) => e.source === 'api-gateway' && e.target === 'order-service');
+    assert.strictEqual(labeled?.label, 'HTTPS');
+  });
 });

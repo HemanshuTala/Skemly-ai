@@ -102,7 +102,7 @@ Base route: `http://localhost:5000/api/v1/ai`
 | HTTP Method | Path | Authentication | Description | Frontend Store/Page |
 |:---|:---|:---|:---|:---|
 | **POST** | `/generate` | Bearer Token | Generate diagram from natural text prompt | `DiagramNewPage.tsx` / AI Panel |
-| **POST** | `/generate/stream`| Bearer Token | Stream generated text/JSON chunks | `AIStreamPanel.tsx` |
+| **POST** | `/stream-generate` (`/generate/stream`) | Bearer Token | Stream generated diagram syntax via SSE | `useAIGenerate.ts` / AI Copilot |
 | **POST** | `/code-to-diagram`| Bearer Token | Parse code snippets into diagram nodes | `CodeImportModal.tsx` |
 | **POST** | `/explain` | Bearer Token | Explain architectural tradeoffs of selection| `AIPanel.tsx` (Explain) |
 | **POST** | `/improve` | Bearer Token | Enhance layout, spacing, and styles via LLM| `AIPanel.tsx` (Optimize) |
@@ -187,3 +187,13 @@ Base route: `http://localhost:5000/api/v1/templates`
 | **GET** | `/:id` | Public | Fetch specific template metadata | `TemplateDetails.tsx` |
 | **DELETE** | `/:id` | Bearer Token | Delete user-created template | `TemplatesPage.tsx` |
 | **POST** | `/:id/use` | Bearer Token | Clone template into active workspace | `TemplatesPage.tsx` |
+
+
+---
+
+## 13. Health Check (`/health`)
+Base route: `http://localhost:5000/health`
+
+| HTTP Method | Path | Authentication | Description |
+|:---|:---|:---|:---|
+| **GET** | `/health` | Public | Server liveness probe returning `{ status, timestamp }` |

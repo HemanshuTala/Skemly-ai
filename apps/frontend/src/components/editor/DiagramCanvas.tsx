@@ -204,6 +204,7 @@ function DiagramCanvasInner({
 
       const scale = typeof opts === 'number' ? opts : opts?.quality === '3x' ? 3 : opts?.quality === '1x' ? 1 : 2;
       const isSelectionArea = opts?.area === 'selection';
+      const isViewportArea = opts?.area === 'viewport';
       const bgSetting = opts?.background || 'dark';
       const customPadding = Number(opts?.padding) >= 0 ? Number(opts?.padding) : 40;
 
@@ -272,11 +273,17 @@ function DiagramCanvasInner({
 
         const contentWidth = Math.max(120, maxX - minX);
         const contentHeight = Math.max(80, maxY - minY);
-        const exportWidth = Math.ceil(contentWidth + customPadding * 2);
-        const exportHeight = Math.ceil(contentHeight + customPadding * 2);
+        const exportWidth = isViewportArea
+          ? Math.max(320, flowContainer.clientWidth)
+          : Math.ceil(contentWidth + customPadding * 2);
+        const exportHeight = isViewportArea
+          ? Math.max(240, flowContainer.clientHeight)
+          : Math.ceil(contentHeight + customPadding * 2);
 
-        reactFlowInstance.setViewport({ x: customPadding - minX, y: customPadding - minY, zoom: 1 }, { duration: 0 });
-        await new Promise<void>((resolve) => window.setTimeout(() => resolve(), 180));
+        if (!isViewportArea) {
+          reactFlowInstance.setViewport({ x: customPadding - minX, y: customPadding - minY, zoom: 1 }, { duration: 0 });
+          await new Promise<void>((resolve) => window.setTimeout(() => resolve(), 180));
+        }
 
         const bgColor =
           bgSetting === 'transparent'
@@ -305,7 +312,9 @@ function DiagramCanvasInner({
         const exportStyle = {
           width: `${exportWidth}px`,
           height: `${exportHeight}px`,
-          transform: `translate(${customPadding - minX}px, ${customPadding - minY}px) scale(1)`,
+          transform: isViewportArea
+            ? `translate(${previousViewport.x}px, ${previousViewport.y}px) scale(${previousViewport.zoom})`
+            : `translate(${customPadding - minX}px, ${customPadding - minY}px) scale(1)`,
         };
 
         if (kind === 'svg') {
@@ -315,6 +324,7 @@ function DiagramCanvasInner({
             width: exportWidth,
             height: exportHeight,
             style: exportStyle,
+            skipFonts: true,
             filter,
           });
           if (dataUrl.startsWith('data:image/svg+xml;utf8,')) {
@@ -345,7 +355,7 @@ function DiagramCanvasInner({
           width: exportWidth,
           height: exportHeight,
           style: exportStyle,
-          skipFonts: false,
+          skipFonts: true,
           filter,
         });
       } finally {

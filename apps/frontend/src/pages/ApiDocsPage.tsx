@@ -89,9 +89,13 @@ const apiEndpoints = [
     icon: Sparkles,
     endpoints: [
       { method: 'POST', path: '/ai/generate', desc: 'Generate diagram from prompt', auth: true },
+      { method: 'POST', path: '/ai/stream-generate', desc: 'Stream diagram syntax generation (SSE)', auth: true },
+      { method: 'POST', path: '/ai/code-to-diagram', desc: 'Convert source code to diagram syntax', auth: true },
       { method: 'POST', path: '/ai/explain', desc: 'Explain diagram', auth: true },
       { method: 'POST', path: '/ai/improve', desc: 'Get improvement suggestions', auth: true },
       { method: 'POST', path: '/ai/autofix', desc: 'Auto-fix syntax errors', auth: true },
+      { method: 'POST', path: '/ai/review', desc: 'Generate architecture review scorecard', auth: true },
+      { method: 'POST', path: '/ai/tradeoffs', desc: 'Analyze architecture decision tradeoffs', auth: true },
       { method: 'GET', path: '/ai/usage', desc: 'Get AI usage stats', auth: true },
     ]
   },
