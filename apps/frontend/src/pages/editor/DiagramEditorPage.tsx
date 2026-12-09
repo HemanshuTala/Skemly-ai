@@ -112,7 +112,6 @@ export default function DiagramEditorPage() {
     isRequirementsOpen, setIsRequirementsOpen,
     isInterviewOpen, setIsInterviewOpen,
     isPaletteVisible, setIsPaletteVisible,
-    currentView, setCurrentView,
   } = useUIState();
 
   const {
@@ -1291,29 +1290,6 @@ export default function DiagramEditorPage() {
     });
   }, [updateVisualGraph]);
 
-  const handleToggleNodeView = useCallback((nodeId: string, viewId: string, visible: boolean) => {
-    updateVisualGraph((prev) => {
-      const nextNodes = prev.nodes.map((n) => {
-        if (n.id !== nodeId) return n;
-        const currentViews: string[] = n.data?.views || [];
-        const nextViews = visible
-          ? [...currentViews.filter((v) => v !== viewId), viewId]
-          : currentViews.filter((v) => v !== viewId);
-        return {
-          ...n,
-          data: {
-            ...n.data,
-            views: nextViews,
-          },
-        };
-      });
-      return {
-        ...prev,
-        nodes: nextNodes,
-      };
-    });
-  }, [updateVisualGraph]);
-
   const applyAiOutputToCode = useCallback(
     (mode: 'replace' | 'append') => {
       const text = aiOutput.trim();
@@ -1765,8 +1741,6 @@ export default function DiagramEditorPage() {
             <div className="flex-1 flex flex-col overflow-hidden">
               <DiagramCanvas
                 syntax={syntax}
-                currentView={currentView}
-                onViewChange={setCurrentView as any}
                 cursors={cursors}
                 onMouseMoveCanvas={handleMouseMoveCanvas}
                 visualData={visualOverride && localGraph ? localGraph : undefined}
@@ -1826,7 +1800,6 @@ export default function DiagramEditorPage() {
             onAlign={handleAlign}
             requirements={currentDiagram?.requirements || []}
             onLinkRequirement={handleLinkRequirement}
-            onToggleNodeView={handleToggleNodeView}
           />
         </div>
       </div>

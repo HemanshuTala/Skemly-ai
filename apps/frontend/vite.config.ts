@@ -50,8 +50,9 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: process.env.VITE_BACKEND_URL || 'https://skemly-ai.onrender.com',
         changeOrigin: true,
+        secure: true,
         bypass(req) {
           if (req.url && /^\/api-docs(?:[/?]|$)/.test(req.url)) {
             return req.url;
@@ -59,9 +60,10 @@ export default defineConfig({
         },
       },
       '/socket.io': {
-        target: 'http://localhost:5000',
+        target: process.env.VITE_BACKEND_URL || 'https://skemly-ai.onrender.com',
         ws: true,
         changeOrigin: true,
+        secure: true,
       },
     },
   },

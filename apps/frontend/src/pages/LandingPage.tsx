@@ -74,7 +74,7 @@ const USE_CASES = [
 const PILLARS = [
   { value: '6 Stages', label: 'Deterministic IR Compiler' },
   { value: '89 Shapes', label: 'Drag-and-Drop Library' },
-  { value: '4 Views', label: 'Logical, Infra, Data & Security' },
+  { value: 'Groq LLM', label: 'Streaming AI Architecture' },
   { value: '3× Scale', label: 'Full & Viewport PNG / SVG' },
 ];
 

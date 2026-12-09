@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '../com
 import { io, type Socket } from 'socket.io-client'
 import { motion } from 'framer-motion'
 
-const SOCKET_URL = '/'
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || '/'
 const SESSION_KEY = (token: string) => `public_pw_${token}`
 
 type PublicDiagram = {

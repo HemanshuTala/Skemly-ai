@@ -75,7 +75,6 @@ interface DiagramCanvasProps {
     patcher: ((nodeIds: string[], stylePatch: Record<string, unknown>) => void) | null
   ) => void;
   currentView?: string;
-  onViewChange?: (view: string) => void;
   cursors?: any[];
   onMouseMoveCanvas?: (pos: { x: number; y: number }) => void;
 }
@@ -113,8 +112,6 @@ function DiagramCanvasInner({
   onRegisterPngExporter,
   onRegisterSvgExporter,
   onRegisterStylePatcher,
-  currentView = 'all',
-  onViewChange,
   cursors = [],
   onMouseMoveCanvas,
 }: DiagramCanvasProps) {
@@ -682,26 +679,15 @@ function DiagramCanvasInner({
   const handleNodeLabelChangeRef = useRef(handleNodeLabelChange);
   useEffect(() => { handleNodeLabelChangeRef.current = handleNodeLabelChange; }, [handleNodeLabelChange]);
 
-  // Inject fresh callbacks and apply view-based visibility on every render.
+  // Inject fresh callbacks on every render.
   const nodesForReactFlow = useMemo(() =>
     nodes.map((n) => {
-      const nodeViews: string[] = n.data?.views || [];
-      const isHidden =
-        currentView !== 'all' &&
-        nodeViews.length > 0 &&
-        !nodeViews.includes(currentView);
-
-      const baseNode = {
-        ...n,
-        hidden: isHidden,
-      };
-
-      if (baseNode.type !== 'resizableShape') return baseNode;
+      if (n.type !== 'resizableShape') return n;
 
       return {
-        ...baseNode,
+        ...n,
         data: {
-          ...baseNode.data,
+          ...n.data,
           onDimensionsChange: (id: string, w: number, h: number) =>
             handleNodeDimensionsChangeRef.current(id, w, h),
           onLabelChange: (id: string, label: string) =>
@@ -709,28 +695,10 @@ function DiagramCanvasInner({
         },
       };
     }),
-    [nodes, currentView]
+    [nodes]
   );
 
-  const edgesForReactFlow = useMemo(() => {
-    // Hide edges if the source or target node is hidden
-    const hiddenNodeIds = new Set(
-      nodes
-        .filter((n) => {
-          const nodeViews: string[] = n.data?.views || [];
-          return currentView !== 'all' && nodeViews.length > 0 && !nodeViews.includes(currentView);
-        })
-        .map((n) => n.id)
-    );
-
-    return edges.map((e) => {
-      const isHidden = hiddenNodeIds.has(e.source) || hiddenNodeIds.has(e.target);
-      return {
-        ...e,
-        hidden: isHidden,
-      };
-    });
-  }, [edges, nodes, currentView]);
+  const edgesForReactFlow = useMemo(() => edges, [edges]);
 
   const relayNodesChange = useCallback(
     (changes: NodeChange[]) => {
@@ -1422,22 +1390,6 @@ function DiagramCanvasInner({
             <Maximize2 className="w-3 h-3" />
             Layout
           </button>
-
-          {onViewChange && (
-            <div className="flex items-center gap-1.5 pl-1.5 shrink-0">
-              <select
-                aria-label="Active View"
-                value={currentView}
-                onChange={(e) => onViewChange(e.target.value)}
-                className="h-7 rounded-md border border-white/10 bg-[#141418] px-2 text-[10px] font-semibold tracking-wide text-zinc-200 outline-none transition-all hover:border-white/25 focus:border-white/40 cursor-pointer max-w-[116px] whitespace-nowrap"
-              >
-                <option value="all">Logical View</option>
-                <option value="infrastructure">Infrastructure</option>
-                <option value="data">Data View</option>
-                <option value="security">Security View</option>
-              </select>
-            </div>
-          )}
         </div>
       </div>
 

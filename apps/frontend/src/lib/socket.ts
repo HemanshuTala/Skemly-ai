@@ -1,6 +1,6 @@
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_URL = '/';
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || '/';
 
 class SocketClient {
   private socket: Socket | null = null;
