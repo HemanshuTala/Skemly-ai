@@ -125,11 +125,9 @@ const corsOrigins = [
   'http://localhost:5173',
 
   'http://localhost:3000',
-
   'https://skemly-ai-frontend-fbyj74lpq-hemanshutalas-projects.vercel.app',
-
+  'https://skemly-ai-frontend.vercel.app',
   'https://skemly.vercel.app',
-
 ];
 
 if (process.env.FRONTEND_URL) {
