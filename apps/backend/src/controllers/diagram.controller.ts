@@ -11,11 +11,12 @@ import { AuthRequest } from '../middleware/auth.middleware';
  */
 export const createDiagram = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { title, type, workspaceId, projectId } = req.body;
+    const { title, type, workspaceId, projectId, syntax } = req.body;
     const diagram = await diagramService.createDiagram(req.userId!, workspaceId, {
       title,
       type,
       projectId,
+      ...(typeof syntax === 'string' && syntax.length > 0 ? { syntax } : {}),
     });
     res.status(201).json({ success: true, data: diagram });
   } catch (err) {

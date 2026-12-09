@@ -24,26 +24,74 @@ export interface ArchitectureData {
   edges: ArchitectureEdge[];
 }
 
-const TYPE_STYLES: Record<string, { fill: string; border: string; text: string; icon: string }> = {
-  client:   { fill: '#18181b', border: '#27272a', text: '#38bdf8', icon: '💻' },
-  gateway:  { fill: '#18181b', border: '#3f3f46', text: '#a855f7', icon: '⚡' },
-  service:  { fill: '#18181b', border: '#27272a', text: '#f4f4f5', icon: '⚙️' },
-  database: { fill: '#18181b', border: '#334155', text: '#4ade80', icon: '🛢️' },
-  queue:    { fill: '#18181b', border: '#451a03', text: '#fb923c', icon: '📥' },
-  cache:    { fill: '#18181b', border: '#371b26', text: '#f43f5e', icon: '⚡' },
+const TYPE_STYLES: Record<string, { fill: string; border: string; badge: string }> = {
+  client:   { fill: '#121216', border: '#3f3f46', badge: 'CLIENT' },
+  gateway:  { fill: '#16161b', border: '#52525b', badge: 'EDGE' },
+  service:  { fill: '#121216', border: '#3f3f46', badge: 'SVC' },
+  database: { fill: '#141418', border: '#52525b', badge: 'DB' },
+  queue:    { fill: '#141418', border: '#52525b', badge: 'QUEUE' },
+  cache:    { fill: '#141418', border: '#52525b', badge: 'CACHE' },
 };
+
+function renderNodeGlyph(type: ArchitectureNode['type'], x: number, y: number) {
+  const stroke = '#e4e4e7';
+  switch (type) {
+    case 'client':
+      return (
+        <g transform={`translate(${x}, ${y})`} fill="none" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="0" y="1" width="12" height="9" rx="1.5" />
+          <path d="M4 12h4M6 10v2" />
+        </g>
+      );
+    case 'gateway':
+      return (
+        <g transform={`translate(${x}, ${y})`} fill="none" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 1l5 2.2v3.3c0 3-2.1 5.3-5 6.2-2.9-.9-5-3.2-5-6.2V3.2L6 1z" />
+        </g>
+      );
+    case 'database':
+      return (
+        <g transform={`translate(${x}, ${y})`} fill="none" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <ellipse cx="6" cy="2.8" rx="4.8" ry="1.8" />
+          <path d="M1.2 2.8v6.4c0 1 2.15 1.8 4.8 1.8s4.8-.8 4.8-1.8V2.8" />
+          <path d="M1.2 6c0 1 2.15 1.8 4.8 1.8s4.8-.8 4.8-1.8" />
+        </g>
+      );
+    case 'queue':
+      return (
+        <g transform={`translate(${x}, ${y})`} fill="none" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M1 3.5l5-2.3 5 2.3-5 2.3-5-2.3z" />
+          <path d="M1 6.5l5 2.3 5-2.3" />
+          <path d="M1 9.5l5 2.3 5-2.3" />
+        </g>
+      );
+    case 'cache':
+      return (
+        <g transform={`translate(${x}, ${y})`} fill="none" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6.8 1L2 7h4l-.8 5L10 6H6l.8-5z" />
+        </g>
+      );
+    default:
+      return (
+        <g transform={`translate(${x}, ${y})`} fill="none" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="1" y="1" width="10" height="10" rx="2" />
+          <circle cx="6" cy="6" r="1.8" />
+        </g>
+      );
+  }
+}
 
 export const SAMPLE_ARCHITECTURES: Record<string, ArchitectureData> = {
   ecommerce: {
     title: 'E-Commerce Microservices',
     nodes: [
-      { id: 'web', label: 'Web / Mobile Client', type: 'client', x: 12, y: 110, width: 136, height: 46 },
-      { id: 'gw', label: 'API Gateway', type: 'gateway', x: 166, y: 110, width: 128, height: 46 },
-      { id: 'auth', label: 'Auth Service', type: 'service', x: 326, y: 40, width: 128, height: 46 },
-      { id: 'order', label: 'Order Service', type: 'service', x: 326, y: 110, width: 128, height: 46 },
-      { id: 'pay', label: 'Payment Service', type: 'service', x: 326, y: 180, width: 128, height: 46 },
-      { id: 'db', label: 'PostgreSQL DB', type: 'database', x: 490, y: 75, width: 128, height: 46 },
-      { id: 'redis', label: 'Redis Cache', type: 'cache', x: 490, y: 145, width: 128, height: 46 },
+      { id: 'web', label: 'Web / Mobile Client', type: 'client', x: 14, y: 108, width: 138, height: 46 },
+      { id: 'gw', label: 'API Gateway', type: 'gateway', x: 174, y: 108, width: 122, height: 46 },
+      { id: 'auth', label: 'Auth Service', type: 'service', x: 328, y: 36, width: 128, height: 46 },
+      { id: 'order', label: 'Order Service', type: 'service', x: 328, y: 108, width: 128, height: 46 },
+      { id: 'pay', label: 'Payment Service', type: 'service', x: 328, y: 180, width: 128, height: 46 },
+      { id: 'db', label: 'PostgreSQL DB', type: 'database', x: 486, y: 72, width: 130, height: 46 },
+      { id: 'redis', label: 'Redis Cache', type: 'cache', x: 486, y: 144, width: 130, height: 46 },
     ],
     edges: [
       { from: 'web', to: 'gw', label: 'HTTPS', animated: true },
@@ -57,11 +105,11 @@ export const SAMPLE_ARCHITECTURES: Record<string, ArchitectureData> = {
   chat: {
     title: 'Real-Time Chat System',
     nodes: [
-      { id: 'client', label: 'Mobile Client', type: 'client', x: 12, y: 100, width: 128, height: 46 },
-      { id: 'ws', label: 'WebSocket Server', type: 'gateway', x: 164, y: 100, width: 136, height: 46 },
-      { id: 'kafka', label: 'Kafka Event Bus', type: 'queue', x: 324, y: 100, width: 136, height: 46 },
-      { id: 'worker', label: 'Message Worker', type: 'service', x: 488, y: 48, width: 130, height: 46 },
-      { id: 'mongo', label: 'MongoDB Store', type: 'database', x: 488, y: 152, width: 130, height: 46 },
+      { id: 'client', label: 'Mobile Client', type: 'client', x: 14, y: 104, width: 126, height: 46 },
+      { id: 'ws', label: 'WebSocket Server', type: 'gateway', x: 168, y: 104, width: 138, height: 46 },
+      { id: 'kafka', label: 'Kafka Event Bus', type: 'queue', x: 334, y: 104, width: 134, height: 46 },
+      { id: 'worker', label: 'Message Worker', type: 'service', x: 492, y: 48, width: 124, height: 46 },
+      { id: 'mongo', label: 'MongoDB Store', type: 'database', x: 492, y: 160, width: 124, height: 46 },
     ],
     edges: [
       { from: 'client', to: 'ws', label: 'WSS', animated: true },
@@ -73,17 +121,17 @@ export const SAMPLE_ARCHITECTURES: Record<string, ArchitectureData> = {
   urlShortener: {
     title: 'URL Shortener Architecture',
     nodes: [
-      { id: 'user', label: 'User Browser', type: 'client', x: 12, y: 90, width: 128, height: 46 },
-      { id: 'lb', label: 'Load Balancer', type: 'gateway', x: 164, y: 90, width: 128, height: 46 },
-      { id: 'app', label: 'Redirect Service', type: 'service', x: 316, y: 90, width: 136, height: 46 },
-      { id: 'cache', label: 'Redis Key Store', type: 'cache', x: 480, y: 40, width: 138, height: 46 },
-      { id: 'db', label: 'Postgres DB', type: 'database', x: 480, y: 140, width: 138, height: 46 },
+      { id: 'user', label: 'User Browser', type: 'client', x: 14, y: 104, width: 126, height: 46 },
+      { id: 'lb', label: 'Load Balancer', type: 'gateway', x: 168, y: 104, width: 128, height: 46 },
+      { id: 'app', label: 'Redirect Service', type: 'service', x: 324, y: 104, width: 134, height: 46 },
+      { id: 'cache', label: 'Redis Key Store', type: 'cache', x: 484, y: 48, width: 132, height: 46 },
+      { id: 'db', label: 'Postgres DB', type: 'database', x: 484, y: 160, width: 132, height: 46 },
     ],
     edges: [
       { from: 'user', to: 'lb', label: 'GET /:hash', animated: true },
       { from: 'lb', to: 'app', label: 'Proxy' },
-      { from: 'app', to: 'cache', label: '1. Lookup' },
-      { from: 'app', to: 'db', label: '2. Fallback' },
+      { from: 'app', to: 'cache', label: 'Hit' },
+      { from: 'app', to: 'db', label: 'Miss' },
     ],
   },
 };
@@ -99,24 +147,24 @@ export function ArchitecturePreview({
   const markerId = `arrow-${React.useId().replace(/:/g, '')}`;
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0c0c10] p-4 shadow-2xl shadow-black/40 sm:p-5 ${className}`}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.04),transparent_58%)]" />
+    <div className={`relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0c0c10] p-4 shadow-2xl shadow-black/50 sm:p-5 ${className}`}>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.05),transparent_60%)]" />
       {/* Top Header Bar */}
-      <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3 sm:mb-4 sm:pb-4">
+      <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3 sm:mb-4 sm:pb-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06]">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(74,222,128,0.7)]" />
+            <span className="h-2 w-2 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.65)]" />
           </div>
-          <span className="truncate text-xs font-medium text-zinc-200 sm:text-sm">{data.title}</span>
+          <span className="truncate text-xs font-semibold text-zinc-100 sm:text-sm">{data.title}</span>
         </div>
-        <div className="flex items-center gap-1.5 text-[9px] font-medium tracking-wide sm:text-[10px]">
-          <span className="rounded-md border border-emerald-400/15 bg-emerald-400/[0.07] px-2 py-1 text-emerald-300">VALIDATED</span>
-          <span className="rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-zinc-200">98% QUALITY</span>
+        <div className="flex items-center gap-1.5 text-[9px] font-mono font-semibold tracking-wider sm:text-[10px]">
+          <span className="rounded-md border border-white/20 bg-white/[0.08] px-2 py-1 text-white">IR VALIDATED</span>
+          <span className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 text-zinc-300">98% QUALITY</span>
         </div>
       </div>
 
       {/* SVG Connections & Nodes */}
-      <div className="relative w-full overflow-hidden rounded-xl border border-white/[0.04] bg-[#09090c]">
+      <div className="relative w-full overflow-hidden rounded-xl border border-white/[0.06] bg-[#09090b]">
         <svg
           className="relative block h-auto w-full"
           viewBox="0 0 630 260"
@@ -124,11 +172,11 @@ export function ArchitecturePreview({
           aria-label={`${data.title} architecture diagram`}
         >
           <defs>
-            <pattern id={`${markerId}-grid`} width="24" height="24" patternUnits="userSpaceOnUse">
-              <circle cx="1" cy="1" r="1" fill="#27272a" />
+            <pattern id={`${markerId}-grid`} width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="1" cy="1" r="0.9" fill="#27272a" />
             </pattern>
             <marker id={markerId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#71717a" />
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#a1a1aa" />
             </marker>
           </defs>
           <rect width="630" height="260" fill={`url(#${markerId}-grid)`} />
@@ -138,24 +186,49 @@ export function ArchitecturePreview({
             if (!src || !tgt) return null;
 
             const x1 = src.x + (src.width || 130);
-            const y1 = src.y + (src.height || 44) / 2;
+            const y1 = src.y + (src.height || 46) / 2;
             const x2 = tgt.x;
-            const y2 = tgt.y + (tgt.height || 44) / 2;
+            const y2 = tgt.y + (tgt.height || 46) / 2;
             const midX = (x1 + x2) / 2;
+            const midY = (y1 + y2) / 2;
 
             const pathD = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
 
             return (
               <g key={idx}>
-                <path d={pathD} fill="none" stroke="#3f3f46" strokeWidth="1.5" markerEnd={`url(#${markerId})`} />
+                <path d={pathD} fill="none" stroke="#52525b" strokeWidth="1.5" markerEnd={`url(#${markerId})`} />
                 {edge.animated && (
-                  <circle r="3" fill="#a78bfa">
+                  <circle r="2.8" fill="#ffffff">
                     <animateMotion
-                      dur="2.5s"
+                      dur="2.4s"
                       repeatCount="indefinite"
                       path={pathD}
                     />
                   </circle>
+                )}
+                {edge.label && (
+                  <g transform={`translate(${midX}, ${midY})`}>
+                    <rect
+                      x={-(edge.label.length * 3.1 + 6)}
+                      y="-8"
+                      width={edge.label.length * 6.2 + 12}
+                      height="15"
+                      rx="4"
+                      fill="#09090b"
+                      stroke="#27272a"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x="0"
+                      y="2.5"
+                      textAnchor="middle"
+                      fill="#a1a1aa"
+                      fontSize="8.5"
+                      fontFamily="JetBrains Mono, monospace"
+                    >
+                      {edge.label}
+                    </text>
+                  </g>
                 )}
               </g>
             );
@@ -167,21 +240,19 @@ export function ArchitecturePreview({
             return (
               <motion.g
                 key={node.id}
-                initial={{ opacity: 0, scale: 0.94 }}
+                initial={{ opacity: 0.75, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.25, delay: index * 0.035 }}
+                transition={{ duration: 0.16, delay: index * 0.015 }}
                 style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
               >
-                <rect x={node.x} y={node.y} width={width} height={height} rx="9" fill="#15151b" stroke={cfg.border} strokeWidth="1.2" />
-                <text x={node.x + 12} y={node.y + height / 2 + 5} fontSize="13" textAnchor="start">
-                  {cfg.icon}
-                </text>
+                <rect x={node.x} y={node.y} width={width} height={height} rx="9" fill={cfg.fill} stroke={cfg.border} strokeWidth="1.25" />
+                {renderNodeGlyph(node.type, node.x + 11, node.y + height / 2 - 6)}
                 <text
-                  x={node.x + 33}
+                  x={node.x + 30}
                   y={node.y + height / 2 + 4}
-                  fill="#e4e4e7"
-                  fontSize="11"
-                  fontWeight="500"
+                  fill="#f4f4f5"
+                  fontSize="10.5"
+                  fontWeight="600"
                   fontFamily="Inter, sans-serif"
                 >
                   {node.label}
