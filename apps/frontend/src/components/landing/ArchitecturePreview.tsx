@@ -100,18 +100,18 @@ export function ArchitecturePreview({
 
   return (
     <div className={`relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0c0c10] p-4 shadow-2xl shadow-black/40 sm:p-5 ${className}`}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(124,58,237,0.12),transparent_58%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,255,255,0.04),transparent_58%)]" />
       {/* Top Header Bar */}
       <div className="relative mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3 sm:mb-4 sm:pb-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-violet-400/15 bg-violet-400/10">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06]">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(74,222,128,0.7)]" />
           </div>
           <span className="truncate text-xs font-medium text-zinc-200 sm:text-sm">{data.title}</span>
         </div>
         <div className="flex items-center gap-1.5 text-[9px] font-medium tracking-wide sm:text-[10px]">
           <span className="rounded-md border border-emerald-400/15 bg-emerald-400/[0.07] px-2 py-1 text-emerald-300">VALIDATED</span>
-          <span className="rounded-md border border-violet-400/15 bg-violet-400/[0.07] px-2 py-1 text-violet-300">98% QUALITY</span>
+          <span className="rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-zinc-200">98% QUALITY</span>
         </div>
       </div>
 

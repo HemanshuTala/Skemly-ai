@@ -84,7 +84,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 export default function DiagramEditorPage() {
   const { diagramId } = useParams<{ diagramId: string }>();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuthStore();
   const {
     currentDiagram,
@@ -246,13 +246,16 @@ export default function DiagramEditorPage() {
   useEffect(() => {
     if (!currentDiagram) return;
     const promptParam = searchParams.get('prompt');
-    if (promptParam) {
-      setAiPrompt(promptParam);
+    const aiParam = searchParams.get('ai');
+    if (promptParam || aiParam === '1') {
+      if (promptParam) setAiPrompt(promptParam);
       setIsAIOpen(true);
-    } else if (searchParams.get('ai') === '1') {
-      setIsAIOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('prompt');
+      next.delete('ai');
+      setSearchParams(next, { replace: true });
     }
-  }, [searchParams, currentDiagram, setAiPrompt, setIsAIOpen]);
+  }, [searchParams, setSearchParams, currentDiagram, setAiPrompt, setIsAIOpen]);
 
   // Set initial diagram fields (notes load separately via /notes API)
   useEffect(() => {
@@ -419,6 +422,8 @@ export default function DiagramEditorPage() {
         setLastSaved(new Date());
         // Clear local draft if successfully saved
         localStorage.removeItem(`offline_draft:${diagramId}`);
+        void clearOfflineDraft(diagramId);
+        setHasOfflineDraft(false);
       } catch (error: any) {
         // Save to offline draft if it fails
         const draftKey = `offline_draft:${diagramId}`;
@@ -488,6 +493,13 @@ export default function DiagramEditorPage() {
       }
     }
     if (draft) {
+      const hasDraftContent = Boolean(draft.syntax?.trim()) || (draft.nodes?.length ?? 0) > 0;
+      if (!hasDraftContent) {
+        await clearOfflineDraft(diagramId);
+        localStorage.removeItem(`offline_draft:${diagramId}`);
+        setHasOfflineDraft(false);
+        return;
+      }
       try {
         setSyntax(draft.syntax || '');
         if (draft.nodes && draft.nodes.length > 0) {
@@ -1707,7 +1719,7 @@ export default function DiagramEditorPage() {
           role="separator"
           aria-label="Resize code panel"
           aria-orientation="vertical"
-          className={`w-1 shrink-0 cursor-col-resize transition-colors hover:bg-violet-400/60 ${isResizing === 'left' ? 'bg-violet-400/70' : 'bg-white/[0.06]'}`}
+          className={`w-1 shrink-0 cursor-col-resize transition-colors hover:bg-white/40 ${isResizing === 'left' ? 'bg-white/60' : 'bg-white/[0.06]'}`}
           onMouseDown={() => setIsResizing('left')}
         />
 
@@ -1719,9 +1731,9 @@ export default function DiagramEditorPage() {
             <button
               type="button"
               onClick={() => setIsPaletteVisible(!isPaletteVisible)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                 isPaletteVisible
-                  ? 'bg-violet-400/10 text-violet-200 border border-violet-300/20'
+                  ? 'bg-white text-[#09090b] border border-white'
                   : 'text-muted-foreground/70 hover:text-foreground hover:bg-white/[0.05] border border-transparent'
               }`}
               title="Toggle shape palette (P)"
@@ -1777,7 +1789,7 @@ export default function DiagramEditorPage() {
           role="separator"
           aria-label="Resize properties panel"
           aria-orientation="vertical"
-          className={`w-1 shrink-0 cursor-col-resize transition-colors hover:bg-violet-400/60 ${isResizing === 'right' ? 'bg-violet-400/70' : 'bg-white/[0.06]'}`}
+          className={`w-1 shrink-0 cursor-col-resize transition-colors hover:bg-white/40 ${isResizing === 'right' ? 'bg-white/60' : 'bg-white/[0.06]'}`}
           onMouseDown={() => setIsResizing('right')}
         />
 
@@ -1870,7 +1882,7 @@ export default function DiagramEditorPage() {
                 </div>
                 <RouterLink
                   to="/workspace"
-                  className="px-4 py-2 rounded-lg bg-primary text-white text-[11px] font-bold uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all"
+                  className="px-4 py-2 rounded-lg bg-white text-[#09090b] text-[11px] font-bold uppercase tracking-wider hover:bg-zinc-200 active:scale-95 transition-all"
                 >
                   Go to Invites
                 </RouterLink>
@@ -2003,11 +2015,11 @@ export default function DiagramEditorPage() {
         size="xl"
       >
         <div className="space-y-4">
-          <div className="rounded-xl border border-violet-300/15 bg-violet-300/[0.04] px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-            <span className="font-semibold text-foreground">How syntax works:</span>{' '}
-            <code className="rounded bg-background/80 px-1 py-0.5 text-[10px]">--&gt;</code>,{' '}
-            <code className="rounded bg-background/80 px-1 py-0.5 text-[10px]">-&gt;</code>, or{' '}
-            <code className="rounded bg-background/80 px-1 py-0.5 text-[10px]">=&gt;</code>{' '}
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-zinc-400">
+            <span className="font-semibold text-white">How syntax works:</span>{' '}
+            <code className="rounded bg-black/60 px-1 py-0.5 text-[10px] text-white">--&gt;</code>,{' '}
+            <code className="rounded bg-black/60 px-1 py-0.5 text-[10px] text-white">-&gt;</code>, or{' '}
+            <code className="rounded bg-black/60 px-1 py-0.5 text-[10px] text-white">=&gt;</code>{' '}
             between nodes. One connection per line works best.
           </div>
 
@@ -2021,9 +2033,9 @@ export default function DiagramEditorPage() {
               onChange={(e) => setAiPrompt(e.target.value)}
               placeholder="E.g. Create a microservices architecture for an e-commerce platform with Redis cache and PostgreSQL..."
               rows={4}
-              className="w-full rounded-xl border border-border/60 bg-background/50 px-4 py-3.5 text-sm focus:bg-background focus:ring-2 focus:ring-violet-400/15 focus:border-violet-400/40 outline-none transition-all placeholder:text-muted-foreground/50 leading-relaxed scrollbar-hide"
+              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3.5 text-sm focus:bg-black/60 focus:ring-2 focus:ring-white/15 focus:border-white/35 outline-none transition-all placeholder:text-zinc-600 leading-relaxed scrollbar-hide text-white"
             />
-            <div className="absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full bg-primary/5 text-primary/40">
+            <div className="absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] text-white/50">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
@@ -2034,10 +2046,10 @@ export default function DiagramEditorPage() {
                 onClick={isAIStreaming ? cancelAIGenerate : runAIGenerate}
                 disabled={isAIBusy && !isAIStreaming}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold shadow-lg transition-all hover:translate-y-[-1px] active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400",
+                  "flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold shadow-lg transition-all hover:translate-y-[-1px] active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
                   isAIStreaming
                     ? "bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30 shadow-none"
-                    : "bg-primary text-primary-foreground shadow-primary/20 hover:opacity-90"
+                    : "bg-white text-[#09090b] hover:bg-zinc-200"
                 )}
               >
                 {isAIStreaming ? (
@@ -2053,15 +2065,15 @@ export default function DiagramEditorPage() {
                 )}
               </button>
               {isAIStreaming && aiStatusLabel && (
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground self-center">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 self-center">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
                   {aiStatusLabel}
                 </div>
               )}
               <button
                 onClick={runAIImprove}
                 disabled={isAIBusy}
-                className="flex items-center gap-2 rounded-lg border border-border/60 bg-background/50 px-4 py-2.5 text-xs font-semibold text-foreground/80 transition-all hover:bg-background hover:border-violet-400/40 hover:text-violet-200 active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-zinc-200 transition-all hover:bg-white/[0.08] hover:border-white/25 hover:text-white active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <Zap className="w-3.5 h-3.5" />
                 Improve
@@ -2069,14 +2081,14 @@ export default function DiagramEditorPage() {
               <button
                 onClick={runAIExplain}
                 disabled={isAIBusy}
-                className="flex items-center gap-2 rounded-lg border border-border/60 bg-background/50 px-4 py-2.5 text-xs font-semibold text-foreground/80 transition-all hover:bg-background hover:border-violet-400/40 hover:text-violet-200 active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-zinc-200 transition-all hover:bg-white/[0.08] hover:border-white/25 hover:text-white active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <HelpCircle className="w-3.5 h-3.5" />
                 Explain
               </button>
             </div>
             {isAIBusy && (
-              <span className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="flex items-center gap-2 text-xs text-zinc-400">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Working…
               </span>
@@ -2086,14 +2098,14 @@ export default function DiagramEditorPage() {
           {aiOutput && (
             <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-500">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                  <Sparkles className="h-3.5 w-3.5 text-violet-300" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                  <Sparkles className="h-3.5 w-3.5 text-white" />
                   {aiOutputMode === 'syntax' ? 'Proposed diagram' : 'AI response'}
                 </div>
                 {aiProposalStats && (
-                  <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
-                    {aiProposalStats.nodes} nodes <span className="px-1 text-muted-foreground/40">·</span> {aiProposalStats.edges} connections
-                    <span className="ml-2 text-violet-200">Not applied</span>
+                  <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-medium text-zinc-400">
+                    {aiProposalStats.nodes} nodes <span className="px-1 text-zinc-600">·</span> {aiProposalStats.edges} connections
+                    <span className="ml-2 text-white">Not applied</span>
                   </span>
                 )}
               </div>

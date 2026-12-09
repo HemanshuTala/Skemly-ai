@@ -82,10 +82,10 @@ export function TabsTrigger({ value, children, className, disabled }: TabsTrigge
       onClick={() => !disabled && setActiveTab(value)}
       className={cn(
         'relative rounded-lg px-3.5 py-2 text-[13px] font-medium transition-all duration-200',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
         'disabled:opacity-40 disabled:cursor-not-allowed',
         isActive
-          ? 'bg-violet-500/15 text-violet-100 shadow-sm ring-1 ring-violet-300/15'
+          ? 'bg-white/[0.1] text-white shadow-sm ring-1 ring-white/20'
           : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100',
         className
       )}
@@ -94,7 +94,7 @@ export function TabsTrigger({ value, children, className, disabled }: TabsTrigge
       {isActive && (
         <motion.div
           layoutId="tab-indicator"
-          className="absolute inset-0 -z-10 rounded-lg bg-violet-500/10"
+          className="absolute inset-0 -z-10 rounded-lg bg-white/[0.08]"
           transition={{ type: 'spring', stiffness: 500, damping: 35 }}
         />
       )}

@@ -18,9 +18,11 @@ export const QuickAddOverlay = React.memo(function QuickAddOverlay({
   onAdd,
 }: QuickAddOverlayProps) {
   if (!node?.data) return null;
-  const style = getNodeStyle(node.data, (node.data as any)?.kind || 'node');
-  const w = style.width * zoom;
-  const h = style.height * zoom;
+  const style = getNodeStyle((node.data as any)?.kind || 'node', node.data);
+  const baseW = Number(node.width) > 0 ? Number(node.width) : style.width;
+  const baseH = Number(node.height) > 0 ? Number(node.height) : style.height;
+  const w = baseW * zoom;
+  const h = baseH * zoom;
   const tx = node.position.x * zoom + viewport.x;
   const ty = node.position.y * zoom + viewport.y;
 

@@ -16,7 +16,7 @@ class AuthService {
   // §9.1 Token Strategy – 15m access, 7d refresh
   private readonly accessSecret = process.env.JWT_ACCESS_SECRET || 'dev-access-secret';
   private readonly refreshSecret = process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret';
-  private readonly accessExpiry = '15m';
+  private readonly accessExpiry = (process.env.JWT_ACCESS_EXPIRES || '15m') as jwt.SignOptions['expiresIn'];
   private readonly refreshExpiry = '7d';
 
   constructor() {

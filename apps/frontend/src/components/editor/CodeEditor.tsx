@@ -286,16 +286,14 @@ export const CodeEditor = memo(function CodeEditor({
     <div className="relative z-10 flex h-full w-full min-h-0 flex-col overflow-visible border-r border-white/[0.05] bg-[#09090b]">
       {/* Code Header */}
       <div className="relative z-30 shrink-0 border-b border-white/[0.05] bg-[#0a0a0d]/80 backdrop-blur-xl">
-        <div className="flex items-center justify-between gap-x-3 px-4 py-2.5">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2 px-3 py-2 overflow-hidden">
+          <div className="flex items-center gap-2 min-w-0">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] border border-white/[0.08]">
               <Terminal className="h-3.5 w-3.5 text-white" />
             </div>
-            <div>
-              <span className="block font-bold text-xs text-white uppercase tracking-wider">
-                Syntax Editor
-              </span>
-            </div>
+            <span className="block font-bold text-xs text-white uppercase tracking-wider whitespace-nowrap truncate">
+              Syntax Editor
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -392,19 +390,19 @@ export const CodeEditor = memo(function CodeEditor({
       </div>
 
       {/* Code Status Bar */}
-      <div className="relative z-30 shrink-0 border-t border-white/[0.05] bg-[#0a0a0d] h-7 px-4 flex items-center justify-between text-[10px] text-[#52525b] font-medium font-mono select-none">
-        <div className="flex items-center gap-3">
+      <div className="relative z-30 shrink-0 border-t border-white/[0.05] bg-[#0a0a0d] h-7 px-3 flex items-center justify-between gap-2 text-[10px] text-[#71717a] font-medium font-mono select-none whitespace-nowrap overflow-hidden">
+        <div className="flex items-center gap-2 shrink-0">
           <span className="flex items-center gap-1 text-[#4ade80]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />
-            IDE Synced
+            Synced
           </span>
           <div className="h-3 w-px bg-white/[0.06]" />
-          <span>{value.split('\n').length} lines</span>
+          <span>{value.split('\n').length} ln</span>
         </div>
-        <div className="flex items-center gap-3">
-          <span>Tab Size: 2</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span>Tab: 2</span>
           <div className="h-3 w-px bg-white/[0.06]" />
-          <span>Markdown DSL</span>
+          <span>DSL</span>
         </div>
       </div>
     </div>

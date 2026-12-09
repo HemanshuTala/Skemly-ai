@@ -35,7 +35,8 @@ import { DIAGRAM_IMPROVE_PROMPT_V1 } from '../prompts/improve.prompt';
 import { DIAGRAM_REVIEW_PROMPT_V1 } from '../prompts/review.prompt';
 
 const PROMPT_VERSION = 'groq-v1';
-const MODEL = 'llama-3.3-70b-versatile';
+const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+const FALLBACK_MODELS = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
 
 export class GroqLLMProvider implements LLMProvider {
   readonly name = 'groq';
@@ -68,8 +69,7 @@ export class GroqLLMProvider implements LLMProvider {
 
     let rawContent: string;
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: MODEL,
+      const response = await this.createCompletionWithFallback({
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
@@ -135,8 +135,7 @@ export class GroqLLMProvider implements LLMProvider {
 
     let rawContent: string;
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: MODEL,
+      const response = await this.createCompletionWithFallback({
         messages: [
           { role: 'system', content: DIAGRAM_EXPLAIN_PROMPT_V1 },
           { role: 'user', content: userPrompt },
@@ -175,8 +174,7 @@ export class GroqLLMProvider implements LLMProvider {
 
     let rawContent: string;
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: MODEL,
+      const response = await this.createCompletionWithFallback({
         messages: [
           { role: 'system', content: DIAGRAM_IMPROVE_PROMPT_V1 },
           { role: 'user', content: userPrompt },
@@ -218,8 +216,7 @@ export class GroqLLMProvider implements LLMProvider {
 
     let rawContent: string;
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: MODEL,
+      const response = await this.createCompletionWithFallback({
         messages: [
           { role: 'system', content: 'You are a diagram repair assistant. Fix only the specified validation errors. Return the corrected diagram as JSON matching the DiagramIR schema. Do not change anything else.' },
           { role: 'user', content: userPrompt },
@@ -257,8 +254,7 @@ export class GroqLLMProvider implements LLMProvider {
 
     let rawContent: string;
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: MODEL,
+      const response = await this.createCompletionWithFallback({
         messages: [
           { role: 'system', content: DIAGRAM_REVIEW_PROMPT_V1 },
           { role: 'user', content: userPrompt },
@@ -293,8 +289,7 @@ export class GroqLLMProvider implements LLMProvider {
 
     let rawContent: string;
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: MODEL,
+      const response = await this.createCompletionWithFallback({
         messages: [
           {
             role: 'system',
@@ -333,8 +328,7 @@ export class GroqLLMProvider implements LLMProvider {
 
     let rawContent: string;
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: MODEL,
+      const response = await this.createCompletionWithFallback({
         messages: [
           { role: 'system', content: DIAGRAM_TRADEOFFS_PROMPT_V1 },
           { role: 'user', content: userPrompt },
@@ -365,6 +359,30 @@ export class GroqLLMProvider implements LLMProvider {
     if (!this.groq) {
       throw new AIProviderError('AI_UNAVAILABLE', 'Groq provider is not configured. Set GROQ_API_KEY.', false);
     }
+  }
+
+  private async createCompletionWithFallback(params: {
+    messages: Groq.Chat.ChatCompletionMessageParam[];
+    temperature?: number;
+    max_tokens?: number;
+    response_format?: { type: 'json_object' | 'text' };
+  }): Promise<Groq.Chat.ChatCompletion> {
+    const candidates = Array.from(new Set([MODEL, ...FALLBACK_MODELS]));
+    let lastError: any;
+    for (const model of candidates) {
+      try {
+        return await this.groq!.chat.completions.create({ ...params, model, stream: false });
+      } catch (err: any) {
+        lastError = err;
+        const status = err?.status ?? err?.response?.status;
+        if (status === 404 || status === 429) {
+          logger.warn(`[GroqProvider] Model ${model} failed (${status}), trying fallback`);
+          continue;
+        }
+        throw err;
+      }
+    }
+    throw lastError;
   }
 
   private extractContent(response: Groq.Chat.ChatCompletion): string {

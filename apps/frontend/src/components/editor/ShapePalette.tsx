@@ -41,7 +41,7 @@ export function ShapePalette({ onInsert }: ShapePaletteProps) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search elements…"
-            className="w-full rounded-lg border border-white/[0.08] bg-black/20 py-2 pl-8 pr-3 text-xs font-medium text-white placeholder-[#71717a] focus:border-violet-400/40 focus:outline-none focus:ring-2 focus:ring-violet-400/10 transition-all"
+            className="w-full rounded-lg border border-white/[0.08] bg-black/20 py-2 pl-8 pr-3 text-xs font-medium text-white placeholder-[#71717a] focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/10 transition-all"
           />
         </div>
       </div>
@@ -58,7 +58,7 @@ export function ShapePalette({ onInsert }: ShapePaletteProps) {
               <button
                 type="button"
                 onClick={() => toggle(key)}
-                className="flex w-full items-center justify-between rounded-md px-1.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#85858f] hover:bg-white/[0.03] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                className="flex w-full items-center justify-between rounded-md px-1.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#85858f] hover:bg-white/[0.03] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               >
                 <span>{label}</span>
                 <span className="text-[9px] font-bold text-[#a1a1aa] bg-white/[0.04] border border-white/[0.05] px-1.5 py-0.5 rounded">

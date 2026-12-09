@@ -994,42 +994,33 @@ export function ShapeCard({ item, onInsert }: { item: ShapePaletteItem; onInsert
   const IconComponent = SHAPE_ICONS[item.id];
   
   return (
-    <button
-      type="button"
-      onClick={() => onInsert(item.snippet)}
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onInsert(item.snippet || (item.defaultNodeLabel ? `[${item.defaultNodeLabel}]` : `[${item.label}]`))}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onInsert(item.snippet || (item.defaultNodeLabel ? `[${item.defaultNodeLabel}]` : `[${item.label}]`));
+        }
+      }}
       draggable
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = 'copy';
-        // Derive color from category
-        const categoryColors: Record<string, string> = {
-          'ui': '#3b82f6',           // Blue
-          'cloud': '#10b981',        // Green
-          'security': '#ef4444',     // Red
-          'mobile': '#8b5cf6',       // Purple
-          'analytics': '#f59e0b',    // Amber
-          'communication': '#0ea5e9', // Sky
-          'media': '#ec4899',        // Pink
-          'location': '#22c55e',     // Green
-          'flowchart': '#c99367',    // Tan
-          'erd': '#a78bfa',          // Purple
-          'connectors': '#94a3b8',   // Gray
-          'extras': '#64748b',       // Slate
-          'basicshapes': '#64748b',  // Slate
-        };
         e.dataTransfer.setData(
           'application/x-diagram-snippet',
           JSON.stringify({
             kind: item.nodeKind,
             label: item.defaultNodeLabel || item.label,
             snippet: item.snippet,
-            color: item.color || categoryColors[item.category] || '#ffffff',
+            color: '#e4e4e7',
             icon: item.icon || item.id,
             id: item.id,
             shape: item.shape,
             width: item.width,
             height: item.height,
-            fillColor: item.fillColor,
-            strokeColor: item.strokeColor,
+            fillColor: item.fillColor || '#18181b',
+            strokeColor: item.strokeColor || '#52525b',
           })
         );
       }}
@@ -1037,17 +1028,17 @@ export function ShapeCard({ item, onInsert }: { item: ShapePaletteItem; onInsert
       className="
         group relative flex flex-col items-center justify-center gap-1.5
         aspect-square rounded-xl border border-white/[0.06] bg-white/[0.01]
-        hover:border-white/[0.15] hover:bg-white/[0.03] hover:shadow-lg hover:shadow-black/50
+        hover:border-white/[0.2] hover:bg-white/[0.04] hover:shadow-lg hover:shadow-black/50
         transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95
         p-2 select-none cursor-grab active:cursor-grabbing
       "
     >
       {/* Drag handle indicator */}
-      <GripVertical className="absolute top-1.5 left-1.5 w-2.5 h-2.5 text-[#52525b] group-hover:text-white/30 transition-colors" />
+      <GripVertical className="absolute top-1.5 left-1.5 w-2.5 h-2.5 text-[#52525b] group-hover:text-white/40 transition-colors" />
 
       <div className="flex-1 flex items-center justify-center w-full">
         {IconComponent ? (
-          <IconComponent className="w-9 h-9 text-white drop-shadow-sm" />
+          <IconComponent className="w-8 h-8 text-white drop-shadow-sm" />
         ) : (
           <ShapeThumb id={item.id} />
         )}
@@ -1056,7 +1047,7 @@ export function ShapeCard({ item, onInsert }: { item: ShapePaletteItem; onInsert
       <span className="text-[9px] font-black text-[#71717a] group-hover:text-white uppercase tracking-tight transition-colors text-center leading-none">
         {item.label}
       </span>
-    </button>
+    </div>
   );
 }
 

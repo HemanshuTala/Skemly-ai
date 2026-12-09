@@ -490,25 +490,7 @@ export const FlowchartNode = memo(function FlowchartNode(props: NodeProps) {
   }
   const hasIcon = !!IconComponent;
   
-  const getCategoryColor = (k: string) => {
-    if (['ui', 'button', 'input', 'card', 'modal', 'navbar', 'sidebar-nav', 'avatar', 'badge', 'toggle'].includes(k)) 
-      return 'rgba(59, 130, 246, 0.15)';
-    if (['cloud', 'docker', 'kubernetes', 'aws', 'azure', 'gcp', 'github', 'git', 'ci-cd', 'terraform', 'monitoring', 'log'].includes(k)) 
-      return 'rgba(16, 185, 129, 0.15)';
-    if (['security', 'lock', 'shield', 'key', 'oauth', 'jwt', 'vault'].includes(k)) 
-      return 'rgba(239, 68, 68, 0.15)';
-    if (['mobile', 'smartphone', 'tablet', 'touch', 'notification-mobile', 'biometric'].includes(k)) 
-      return 'rgba(139, 92, 246, 0.15)';
-    if (['analytics', 'chart-bar', 'chart-line', 'chart-pie', 'dashboard', 'metric'].includes(k)) 
-      return 'rgba(245, 158, 11, 0.15)';
-    if (['communication', 'chat', 'email', 'video-call', 'sms'].includes(k)) 
-      return 'rgba(14, 165, 233, 0.15)';
-    if (['media', 'image', 'video', 'audio', 'camera'].includes(k)) 
-      return 'rgba(236, 72, 153, 0.15)';
-    if (['location', 'map', 'gps', 'directions'].includes(k)) 
-      return 'rgba(34, 197, 94, 0.15)';
-    return 'rgba(201, 147, 103, 0.1)';
-  };
+  const getCategoryColor = (_k: string) => 'rgba(255, 255, 255, 0.04)';
 
   const categoryBg = getCategoryColor(kind);
   
@@ -570,9 +552,9 @@ export const FlowchartNode = memo(function FlowchartNode(props: NodeProps) {
         <div 
           className="text-[8px] uppercase tracking-wider font-medium px-1.5 py-0.5 rounded"
           style={{ 
-            background: 'rgba(0,0,0,0.2)',
-            color: style.iconColor || style.strokeColor,
-            opacity: 0.7,
+            background: 'rgba(255,255,255,0.06)',
+            color: style.color || '#d4d4d8',
+            opacity: 0.75,
           }}
         >
           {kind}

@@ -271,7 +271,7 @@ export function parseSyntaxToGraph(syntax: string): ParsedGraph {
       }
 
       // Split comma-separated connections outside brackets: e.g. "A --> B, C --> D"
-      if (trimmed.includes('-->') && trimmed.includes(',')) {
+      if ((trimmed.includes('-->') || trimmed.includes('-.->') || trimmed.includes('==>')) && trimmed.includes(',')) {
         const parts: string[] = [];
         let depth = 0;
         let current = '';
@@ -335,21 +335,23 @@ export function parseSyntaxToGraph(syntax: string): ParsedGraph {
   };
 
   lines.forEach((line) => {
-    // Check for edge connection patterns: -->, -- label -->, ==>, -.->
-    const edgeMatch = line.match(/^(.+?)\s*(?:--\s*(.+?)\s*-->|==\s*(.+?)\s*==>|-\.\s*(.+?)\s*\.->|==>|-\.-\.>|-->)\s*(.+)$/);
+    // Check for edge connection patterns: -->, -- label -->, ==>, -.->, ->, -->|label|
+    const edgeMatch = line.match(
+      /^(.+?)\s*(?:--\s*(.+?)\s*-->|==\s*(.+?)\s*==>|-\.\s*(.+?)\s*\.->|(?:-->|==>|-\.->|->)\|([^|]+)\||==>|-\.->|-->|->|---)\s*(.+)$/
+    );
 
     if (edgeMatch) {
       const fromToken = edgeMatch[1].trim();
       const toToken = edgeMatch[edgeMatch.length - 1].trim();
-      const label = (edgeMatch[2] || edgeMatch[3] || edgeMatch[4] || '').trim();
+      const label = (edgeMatch[2] || edgeMatch[3] || edgeMatch[4] || edgeMatch[5] || '').trim();
 
       const fromNode = ensureNode(fromToken);
       const toNode = ensureNode(toToken);
 
       if (fromNode && toNode) {
-        let style: any = { stroke: '#3f3f46', strokeWidth: 2 };
-        if (line.includes('==>')) style.strokeWidth = 3.5;
-        else if (line.includes('-.->') || line.includes('.->')) style.strokeDasharray = '5 5';
+        const style: any = { stroke: '#a1a1aa', strokeWidth: 2 };
+        if (line.includes('==>')) style.strokeWidth = 3;
+        else if (line.includes('-.->') || line.includes('.->')) style.strokeDasharray = '6 4';
 
         const edgeId = `e-${fromNode.id}-${toNode.id}`;
         if (!edges.some((e) => e.source === fromNode.id && e.target === toNode.id)) {
@@ -359,7 +361,7 @@ export function parseSyntaxToGraph(syntax: string): ParsedGraph {
             target: toNode.id,
             type: 'smoothstep',
             style,
-            markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18, color: '#a1a1aa' },
+            markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18, color: '#e4e4e7' },
             ...(label ? { label } : {}),
           });
         }

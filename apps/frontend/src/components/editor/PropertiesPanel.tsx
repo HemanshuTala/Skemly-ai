@@ -92,11 +92,11 @@ interface PropertiesPanelProps {
 
 // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ Palette presets ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
 
-const PAPER_PRESETS = ['#09090b', '#0c0a09', '#020617', '#022c22', '#0f172a', '#18181b'];
-const NODE_FILL_PRESETS = ['#18181b', '#27272a', '#3f3f46', '#0284c7', '#059669', '#dc2626', '#7c3aed', '#ea580c'];
-const NODE_STROKE_PRESETS = ['#27272a', '#3f3f46', '#52525b', '#a1a1aa', '#ffffff', '#38bdf8', '#34d399', '#f87171'];
-const NODE_TEXT_PRESETS = ['#ffffff', '#e4e4e7', '#a1a1aa', '#38bdf8', '#34d399', '#f87171'];
-const EDGE_LINE_PRESETS = ['#ffffff', '#52525b', '#38bdf8', '#34d399', '#f87171', '#fbbf24', '#818cf8', '#fb7185'];
+const PAPER_PRESETS = ['#09090b', '#0a0a0d', '#111115', '#18181b', '#27272a', '#ffffff'];
+const NODE_FILL_PRESETS = ['#09090b', '#18181b', '#27272a', '#3f3f46', '#52525b', '#e4e4e7', '#ffffff'];
+const NODE_STROKE_PRESETS = ['#27272a', '#3f3f46', '#52525b', '#71717a', '#a1a1aa', '#e4e4e7', '#ffffff'];
+const NODE_TEXT_PRESETS = ['#ffffff', '#e4e4e7', '#a1a1aa', '#71717a', '#18181b', '#09090b'];
+const EDGE_LINE_PRESETS = ['#ffffff', '#e4e4e7', '#a1a1aa', '#71717a', '#52525b', '#27272a', '#09090b'];
 
 const FONT_OPTIONS = [
   { value: 'inherit', label: 'Theme default' },
@@ -189,13 +189,13 @@ function Toggle({
         onClick={() => onChange(!checked)}
         className={cn(
           'relative h-5 w-9 shrink-0 rounded-full transition-all duration-200',
-          checked ? 'bg-primary shadow-inner shadow-primary/40' : 'bg-muted border border-border/60'
+          checked ? 'bg-white shadow-inner' : 'bg-zinc-800 border border-white/15'
         )}
       >
         <div
           className={cn(
-            'absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200',
-            checked && 'translate-x-4'
+            'absolute top-0.5 left-0.5 h-4 w-4 rounded-full shadow-sm transition-transform duration-200',
+            checked ? 'translate-x-4 bg-[#09090b]' : 'bg-zinc-400'
           )}
         />
       </div>
@@ -434,7 +434,7 @@ export function PropertiesPanel({
             </div>
           )}
           {selectedEdge && !selectedNode && (
-            <div className="ml-auto px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-[10px] font-semibold text-sky-500">
+            <div className="ml-auto px-2.5 py-1 rounded-lg bg-white/10 border border-white/20 text-[10px] font-semibold text-white">
               Edge
             </div>
           )}
@@ -470,8 +470,8 @@ export function PropertiesPanel({
             <InspectorSection title="Diagram Stats" icon={BarChart}>
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { label: 'Nodes', value: nodeCount, color: 'text-primary' },
-                  { label: 'Edges', value: edgeCount, color: 'text-sky-400' },
+                  { label: 'Nodes', value: nodeCount, color: 'text-white' },
+                  { label: 'Edges', value: edgeCount, color: 'text-zinc-300' },
                 ].map(({ label, value, color }) => (
                   <div
                     key={label}
@@ -552,6 +552,7 @@ export function PropertiesPanel({
                       />
                     </div>
                  
+                    {selectedNode?.type !== 'resizableShape' && (
                     <div className="space-y-2">
                       <span className="text-[10px] font-semibold text-foreground/60">Node type</span>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1 rounded-xl bg-muted/30 border border-border/40 max-h-[200px] overflow-y-auto custom-scrollbar">
@@ -572,8 +573,8 @@ export function PropertiesPanel({
                             className={cn(
                               'py-1.5 rounded-lg text-[10px] font-bold transition-all leading-tight',
                               String((selectedNode.data as any)?.kind || 'node') === value
-                                ? 'bg-background text-primary shadow-sm'
-                                : 'text-muted-foreground/50 hover:text-foreground hover:bg-background/30'
+                                ? 'bg-white text-[#09090b] shadow-sm'
+                                : 'text-muted-foreground/60 hover:text-foreground hover:bg-white/[0.06]'
                             )}
                           >
                             {label}
@@ -581,6 +582,7 @@ export function PropertiesPanel({
                         ))}
                       </div>
                     </div>
+                    )}
                   </InspectorSection>
 
                   {/* Resizable Shape Type Selector */}
@@ -1085,7 +1087,7 @@ export function PropertiesPanel({
 
                 /* EMPTY STATE */
                 <div className="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/10 border border-violet-500/20 text-violet-400 shadow-inner">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.06] border border-white/[0.12] text-white shadow-inner">
                     <MousePointer2 className="h-5 w-5" />
                   </div>
                   <div className="space-y-1">
@@ -1093,8 +1095,8 @@ export function PropertiesPanel({
                       Select an element
                     </h4>
                     <p className="max-w-[200px] text-[11px] leading-relaxed text-[#71717a]">
-                      Click any <span className="text-violet-400 font-semibold">node</span> or{' '}
-                      <span className="text-violet-400 font-semibold">edge</span> on the canvas to customize its properties
+                      Click any <span className="text-white font-semibold">node</span> or{' '}
+                      <span className="text-white font-semibold">edge</span> on the canvas to customize its properties
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 text-[10px] text-[#52525b] mt-2">

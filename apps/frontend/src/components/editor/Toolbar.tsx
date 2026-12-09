@@ -129,7 +129,7 @@ export function Toolbar({
                 <Link to="/dashboard">
                   <button
                     type="button"
-                    className="flex items-center justify-center h-8 w-8 rounded-lg text-[#71717a] hover:text-white hover:bg-white/[0.07] transition-all active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                    className="flex items-center justify-center h-8 w-8 rounded-lg text-[#71717a] hover:text-white hover:bg-white/[0.07] transition-all active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
@@ -182,10 +182,13 @@ export function Toolbar({
               <button
                 type="button"
                 onClick={() => setIsEditingTitle(true)}
-                className="flex items-center gap-1.5 px-2 py-1 rounded-lg max-w-[200px] hover:bg-white/[0.04] transition-all cursor-text group/btn"
-                title="Click to rename"
+                className="flex items-center gap-1.5 px-2 py-1 rounded-lg min-w-0 max-w-[180px] sm:max-w-[240px] overflow-hidden hover:bg-white/[0.04] transition-all cursor-text group/btn"
+                title={title || 'Click to rename'}
               >
-                <h1 className="font-bold text-[13px] tracking-tight truncate text-white/90">
+                <h1
+                  className="block min-w-0 flex-1 font-bold text-[13px] tracking-tight truncate whitespace-nowrap text-white/90"
+                  style={{ textWrap: 'nowrap' }}
+                >
                   {title || 'Untitled Diagram'}
                 </h1>
                 <Pencil className="w-3 h-3 text-[#52525b] opacity-0 group-hover/btn:opacity-100 transition-opacity shrink-0" />
@@ -321,7 +324,7 @@ export function Toolbar({
                     e.stopPropagation();
                     onAIAssist();
                   }}
-                  className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 transition-all text-[11px] font-semibold shadow-[0_0_18px_rgba(124,58,237,0.18)] border border-violet-300/20 active:scale-95 duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+                  className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-[#09090b] bg-white hover:bg-zinc-200 transition-all text-[11px] font-bold shadow-[0_0_18px_rgba(255,255,255,0.12)] border border-white/25 active:scale-95 duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 whitespace-nowrap"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>AI Copilot</span>

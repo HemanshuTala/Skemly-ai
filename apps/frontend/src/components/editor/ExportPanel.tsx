@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -99,6 +99,14 @@ export function ExportPanel({
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setFilename(sanitizeFilename(diagramTitle));
+      setStep('idle');
+      setErrorMessage('');
+    }
+  }, [isOpen, diagramTitle]);
 
   const isExporting = step === 'preparing' || step === 'rendering' || step === 'downloading';
 
@@ -235,7 +243,11 @@ export function ExportPanel({
                 return (
                   <button
                     key={f}
-                    onClick={() => setFormat(f)}
+                    onClick={() => {
+                      setFormat(f);
+                      setStep('idle');
+                      setErrorMessage('');
+                    }}
                     className={cn(
                       'flex flex-col items-center gap-1.5 p-2.5 rounded-lg text-xs font-semibold uppercase tracking-wide transition-all',
                       format === f

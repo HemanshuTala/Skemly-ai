@@ -57,6 +57,7 @@ const normalizeDiagram = (raw: any): Diagram => ({
   version: raw?.version || 1,
   isPublic: Boolean(raw?.isPublic),
   publicLinkToken: raw?.publicLinkToken ?? null,
+  requirements: Array.isArray(raw?.requirements) ? raw.requirements : [],
   createdAt: raw?.createdAt || new Date().toISOString(),
   updatedAt: raw?.updatedAt || new Date().toISOString(),
 })

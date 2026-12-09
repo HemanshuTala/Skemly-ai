@@ -28,7 +28,7 @@ export default function LandingPage() {
   const { user } = useAuthStore();
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-white font-sans selection:bg-purple-500/20 selection:text-purple-300">
+    <div className="min-h-screen bg-[#09090b] text-white font-sans selection:bg-white/20 selection:text-white">
       {/* Navigation Bar */}
       <nav className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-white/[0.08] bg-[#09090b]/90 backdrop-blur-md">
         <div className="max-w-[1200px] mx-auto px-6 h-full flex items-center justify-between">
@@ -48,7 +48,7 @@ export default function LandingPage() {
             {user ? (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white shadow-lg shadow-purple-600/20 transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-semibold text-[#09090b] shadow-lg shadow-black/30 transition-all"
               >
                 <span>Dashboard</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -60,7 +60,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white shadow-lg shadow-purple-600/20 transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-xs font-semibold text-[#09090b] shadow-lg shadow-black/30 transition-all"
                 >
                   <span>Try Schemely AI</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -75,13 +75,13 @@ export default function LandingPage() {
       <section className="pt-32 pb-20 px-6 max-w-[1200px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-mono">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] border border-white/15 text-zinc-200 text-xs font-mono">
               <Sparkles className="w-3.5 h-3.5" />
               <span>AI-NATIVE SYSTEM DESIGN IDE</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
-              Design systems with AI, <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-emerald-400">not just diagrams.</span>
+              Design systems with AI, <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-300 to-zinc-500">not just diagrams.</span>
             </h1>
 
             <p className="text-base text-zinc-400 leading-relaxed max-w-xl">
@@ -91,7 +91,7 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 to={user ? "/dashboard" : "/register"}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-semibold text-white shadow-xl shadow-purple-600/25 transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-zinc-200 text-sm font-semibold text-[#09090b] shadow-xl shadow-black/30 transition-all"
               >
                 <span>Create Your First Diagram</span>
                 <ArrowRight className="w-4 h-4" />
@@ -125,7 +125,7 @@ export default function LandingPage() {
       {/* Core Features */}
       <section id="features" className="py-20 px-6 max-w-[1200px] mx-auto border-t border-white/[0.06]">
         <div className="mb-12">
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-purple-400">ENGINEERING CAPABILITIES</span>
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-400">ENGINEERING CAPABILITIES</span>
           <h2 className="text-3xl font-bold text-white mt-1">Built for Serious Architecture Engineering</h2>
         </div>
 
@@ -133,8 +133,8 @@ export default function LandingPage() {
           {FEATURES.map((feat, idx) => {
             const Icon = feat.icon;
             return (
-              <div key={idx} className="rounded-2xl border border-white/[0.08] bg-[#0d0d10] p-6 space-y-3 hover:border-purple-500/30 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+              <div key={idx} className="rounded-2xl border border-white/[0.08] bg-[#0d0d10] p-6 space-y-3 hover:border-white/25 transition-all">
+                <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-white">
                   <Icon className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg font-bold text-white">{feat.title}</h3>
@@ -153,7 +153,7 @@ export default function LandingPage() {
       {/* Use Cases Grid */}
       <section id="use-cases" className="py-20 px-6 max-w-[1200px] mx-auto border-t border-white/[0.06]">
         <div className="mb-12">
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-purple-400">USE CASES</span>
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-400">USE CASES</span>
           <h2 className="text-3xl font-bold text-white mt-1">Architectural Patterns Across Engineering Domains</h2>
         </div>
 
@@ -162,7 +162,7 @@ export default function LandingPage() {
             const Icon = uc.icon;
             return (
               <div key={idx} className="flex flex-col items-center justify-center p-5 rounded-xl border border-white/[0.08] bg-[#0d0d10] text-center hover:border-white/[0.16] transition-all">
-                <Icon className="w-6 h-6 text-purple-400 mb-2" />
+                <Icon className="w-6 h-6 text-white mb-2" />
                 <span className="text-xs font-medium text-zinc-300">{uc.label}</span>
               </div>
             );
@@ -172,7 +172,7 @@ export default function LandingPage() {
 
       {/* Final CTA */}
       <section className="py-24 px-6 max-w-[1200px] mx-auto border-t border-white/[0.06]">
-        <div className="rounded-3xl border border-purple-500/30 bg-gradient-to-r from-purple-950/40 via-[#0d0d10] to-[#0d0d10] p-12 text-center space-y-6 relative overflow-hidden shadow-2xl">
+        <div className="rounded-3xl border border-white/15 bg-gradient-to-r from-white/[0.05] via-[#0d0d10] to-[#0d0d10] p-12 text-center space-y-6 relative overflow-hidden shadow-2xl">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white">Design your next system with Schemely AI.</h2>
           <p className="text-sm text-zinc-400 max-w-lg mx-auto">
             Turn natural language prompts into verified, structured system design artifacts in seconds.
@@ -180,7 +180,7 @@ export default function LandingPage() {
           <div className="pt-2">
             <Link
               to={user ? "/dashboard" : "/register"}
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-semibold text-white shadow-xl shadow-purple-600/30 transition-all"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-white hover:bg-zinc-200 text-sm font-semibold text-[#09090b] shadow-xl shadow-black/30 transition-all"
             >
               <span>Start Designing Now</span>
               <ArrowRight className="w-4 h-4" />

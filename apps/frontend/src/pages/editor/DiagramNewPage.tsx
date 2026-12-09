@@ -98,8 +98,8 @@ export default function DiagramNewPage() {
     return (
       <main className="min-h-screen bg-[#09090b] text-white grid place-items-center p-6">
         <div className="text-center">
-          <div className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-2xl border border-violet-400/20 bg-violet-400/10">
-            <Loader2 className="h-5 w-5 animate-spin text-violet-300" />
+          <div className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-white/[0.06]">
+            <Loader2 className="h-5 w-5 animate-spin text-white" />
           </div>
           <h1 className="text-base font-semibold">Preparing your workspace</h1>
           <p className="mt-2 text-sm text-zinc-400">Setting up your diagram canvas…</p>
@@ -110,7 +110,7 @@ export default function DiagramNewPage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#09090b] text-white">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.13),transparent_48%)]" />
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.04),transparent_48%)]" />
       <div className="relative mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
         <header className="flex items-center justify-between">
           <button
@@ -127,10 +127,10 @@ export default function DiagramNewPage() {
         </header>
 
         <section className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
-          <div className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-2xl border border-violet-400/20 bg-violet-400/10 shadow-[0_0_48px_rgba(124,58,237,0.16)]">
-            <Workflow className="h-5 w-5 text-violet-300" />
+          <div className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-white/[0.06] shadow-[0_0_48px_rgba(255,255,255,0.08)]">
+            <Workflow className="h-5 w-5 text-white" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">Architecture starts here</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">Architecture starts here</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">What would you like to make?</h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-zinc-400 sm:text-base">
             Start with a blank canvas, describe your system to AI, or adapt a proven architecture template.
@@ -165,17 +165,17 @@ export default function DiagramNewPage() {
             <button
               type="button"
               onClick={createBlank}
-              className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.05] px-3 text-sm font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.05] px-3 text-sm font-semibold transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               Blank diagram <ArrowRight className="h-4 w-4" />
             </button>
           </article>
 
-          <article className="relative overflow-hidden rounded-2xl border border-violet-400/25 bg-gradient-to-br from-violet-500/[0.12] via-[#111016] to-[#101014] p-5 shadow-[0_16px_60px_rgba(90,40,180,0.08)]">
-            <div className="absolute right-5 top-5 rounded-full border border-violet-300/20 bg-violet-300/10 px-2 py-1 text-[10px] font-semibold text-violet-200">
+          <article className="relative overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-br from-white/[0.07] via-[#111114] to-[#101014] p-5 shadow-[0_16px_60px_rgba(0,0,0,0.4)]">
+            <div className="absolute right-5 top-5 rounded-full border border-white/20 bg-white/10 px-2 py-1 text-[10px] font-semibold text-white">
               AI POWERED
             </div>
-            <div className="mb-5 grid h-10 w-10 place-items-center rounded-xl border border-violet-300/20 bg-violet-400/10 text-violet-200">
+            <div className="mb-5 grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-white">
               <Sparkles className="h-5 w-5" />
             </div>
             <h2 className="text-base font-semibold">Generate with AI</h2>
@@ -190,7 +190,7 @@ export default function DiagramNewPage() {
               }}
               rows={3}
               placeholder="e.g. A secure e-commerce system with an API gateway, services, and a database…"
-              className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/25 px-3 py-2.5 text-sm leading-5 text-white outline-none placeholder:text-zinc-600 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-400/10"
+              className="mt-4 w-full resize-y rounded-lg border border-white/10 bg-black/25 px-3 py-2.5 text-sm leading-5 text-white outline-none placeholder:text-zinc-600 focus:border-white/40 focus:ring-2 focus:ring-white/10"
             />
             <div className="mt-2 flex items-center justify-between gap-2">
               <span className="text-[11px] text-zinc-500">Ctrl + Enter to generate</span>
@@ -198,7 +198,7 @@ export default function DiagramNewPage() {
                 type="button"
                 onClick={generateFromPrompt}
                 disabled={!prompt.trim()}
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-violet-500 px-3 text-xs font-semibold text-white transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-white px-3 text-xs font-semibold text-[#09090b] transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 Generate <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -217,7 +217,7 @@ export default function DiagramNewPage() {
                   key={template.id}
                   type="button"
                   onClick={() => navigate(`/diagram/new?template=${encodeURIComponent(template.id)}`)}
-                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-left transition hover:border-violet-300/20 hover:bg-violet-300/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-left transition hover:border-white/25 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-semibold text-zinc-200">{template.title}</span>
@@ -230,7 +230,7 @@ export default function DiagramNewPage() {
             <button
               type="button"
               onClick={() => navigate('/templates')}
-              className="mt-4 inline-flex items-center gap-1.5 px-1 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
+              className="mt-4 inline-flex items-center gap-1.5 px-1 text-xs font-semibold text-zinc-300 transition hover:text-white"
             >
               Browse all templates <ArrowRight className="h-3.5 w-3.5" />
             </button>

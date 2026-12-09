@@ -29,9 +29,9 @@ export const CanvasFloatingToolbar = React.memo(function CanvasFloatingToolbar({
           type="button"
           onClick={() => setInteractionMode('select')}
           className={cn(
-            'p-2 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400',
+            'p-2 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
             interactionMode === 'select'
-              ? 'bg-violet-400/15 text-violet-100 border border-violet-300/25 shadow-sm'
+              ? 'bg-white text-[#09090b] border border-white shadow-sm'
               : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
           )}
           title="Select Tool (V)"
@@ -44,9 +44,9 @@ export const CanvasFloatingToolbar = React.memo(function CanvasFloatingToolbar({
           type="button"
           onClick={() => setInteractionMode('pan')}
           className={cn(
-            'p-2 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400',
+            'p-2 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
             interactionMode === 'pan'
-              ? 'bg-violet-400/15 text-violet-100 border border-violet-300/25 shadow-sm'
+              ? 'bg-white text-[#09090b] border border-white shadow-sm'
               : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
           )}
           title="Pan Tool (H)"
@@ -62,7 +62,7 @@ export const CanvasFloatingToolbar = React.memo(function CanvasFloatingToolbar({
         <button
           type="button"
           onClick={() => reactFlowInstance?.zoomOut()}
-          className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+          className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           title="Zoom Out"
           aria-label="Zoom Out"
         >
@@ -74,7 +74,7 @@ export const CanvasFloatingToolbar = React.memo(function CanvasFloatingToolbar({
         <button
           type="button"
           onClick={() => reactFlowInstance?.zoomIn()}
-          className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+          className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           title="Zoom In"
           aria-label="Zoom In"
         >
@@ -84,7 +84,7 @@ export const CanvasFloatingToolbar = React.memo(function CanvasFloatingToolbar({
         <button
           type="button"
           onClick={() => reactFlowInstance?.fitView({ duration: 800 })}
-          className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+          className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           title="Fit View"
           aria-label="Fit View"
         >

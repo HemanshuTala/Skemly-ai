@@ -16,8 +16,64 @@ import logger from '../utils/logger';
  */
 class AIService {
   private groq: Groq | null = null;
-  // Using llama-3.3-70b-versatile - Groq's high-speed production reasoning model
-  private readonly model = 'llama-3.3-70b-versatile';
+  private readonly model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+  private readonly fallbackModels = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
+
+  private getModelCandidates(): string[] {
+    return Array.from(new Set([this.model, ...this.fallbackModels]));
+  }
+
+  private stripThinkingTags(raw: string): string {
+    return raw
+      .replace(/<think>[\s\S]*?<\/think>/g, '')
+      .replace(/<thinking>[\s\S]*?<\/thinking>/g, '')
+      .trim();
+  }
+
+  private async createChatCompletionWithFallback(params: {
+    messages: Groq.Chat.ChatCompletionMessageParam[];
+    temperature?: number;
+    max_tokens?: number;
+  }): Promise<Groq.Chat.ChatCompletion> {
+    let lastError: any;
+    for (const model of this.getModelCandidates()) {
+      try {
+        return await this.groq!.chat.completions.create({ ...params, model, stream: false });
+      } catch (err: any) {
+        lastError = err;
+        const status = err?.status ?? err?.response?.status;
+        if (status === 404 || status === 429) {
+          logger.warn(`Groq model ${model} failed (${status}), trying fallback`);
+          continue;
+        }
+        throw err;
+      }
+    }
+    throw lastError;
+  }
+
+  private async createStreamWithFallback(params: {
+    messages: Groq.Chat.ChatCompletionMessageParam[];
+    temperature?: number;
+    max_tokens?: number;
+    stream: true;
+  }) {
+    let lastError: any;
+    for (const model of this.getModelCandidates()) {
+      try {
+        return await this.groq!.chat.completions.create({ ...params, model, stream: true });
+      } catch (err: any) {
+        lastError = err;
+        const status = err?.status ?? err?.response?.status;
+        if (status === 404 || status === 429) {
+          logger.warn(`Groq stream model ${model} failed (${status}), trying fallback`);
+          continue;
+        }
+        throw err;
+      }
+    }
+    throw lastError;
+  }
 
   constructor() {
     const apiKey = process.env.GROQ_API_KEY;
@@ -219,8 +275,7 @@ Generate ONLY the diagram syntax, nothing else.`;
       : prompt;
 
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: this.model,
+      const response = await this.createChatCompletionWithFallback({
         messages: [
           {
             role: 'system',
@@ -236,8 +291,7 @@ Generate ONLY the diagram syntax, nothing else.`;
       });
 
       const content = response.choices[0]?.message?.content?.trim() ?? '';
-      // Remove reasoning tags if present (<think>...</think>)
-      const syntax = content.replace(/<think>[\s\S]*?<\/think>/g, '').trim().replace(/^```\w*\n|```$/g, '') ?? '';
+      const syntax = this.stripThinkingTags(content).replace(/^```\w*\n|```$/g, '').trim();
 
       await this.incrementAIUsage(userId, 'generate');
 
@@ -275,8 +329,7 @@ Generate ONLY the diagram syntax, nothing else.`;
       : prompt;
 
     try {
-      const stream = await this.groq!.chat.completions.create({
-        model: this.model,
+      const stream = await this.createStreamWithFallback({
         messages: [
           {
             role: 'system',
@@ -328,8 +381,7 @@ Generate ONLY the diagram syntax, nothing else.`;
       : `Explain what this diagram represents:\n\n\`\`\`\n${diagram.syntax}\n\`\`\`\n\nProvide a clear, concise explanation in plain English.`;
 
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: this.model,
+      const response = await this.createChatCompletionWithFallback({
         messages: [
           {
             role: 'system',
@@ -345,8 +397,7 @@ Generate ONLY the diagram syntax, nothing else.`;
       });
 
       const content = response.choices[0]?.message?.content?.trim() ?? '';
-      // Remove reasoning tags if present
-      const explanation = content.replace(/<thinking>[\s\S]*?<\/thinking>/g, '').trim();
+      const explanation = this.stripThinkingTags(content);
       await this.incrementAIUsage(userId, 'explain');
       return explanation;
     } catch (error: any) {
@@ -371,8 +422,7 @@ Generate ONLY the diagram syntax, nothing else.`;
     const prompt = `Analyze this diagram and provide improvement suggestions:\n\n\`\`\`\n${diagram.syntax}\n\`\`\`\n\nProvide:\n1. Layout improvements\n2. Missing nodes or connections\n3. Naming inconsistencies\n4. Best practices\n\nFormat as a numbered list of actionable suggestions.`;
 
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: this.model,
+      const response = await this.createChatCompletionWithFallback({
         messages: [
           {
             role: 'system',
@@ -388,8 +438,7 @@ Generate ONLY the diagram syntax, nothing else.`;
       });
 
       const content = response.choices[0]?.message?.content?.trim() ?? '';
-      // Remove reasoning tags if present
-      const cleanContent = content.replace(/<thinking>[\s\S]*?<\/thinking>/g, '').trim();
+      const cleanContent = this.stripThinkingTags(content);
       const suggestions = cleanContent.split('\n').filter(line => line.trim().match(/^\d+\./));
 
       await this.incrementAIUsage(userId, 'improve');
@@ -417,8 +466,7 @@ Generate ONLY the diagram syntax, nothing else.`;
     const prompt = `Fix this diagram syntax error:\n\nOriginal syntax:\n\`\`\`\n${syntax}\n\`\`\`\n\nError: ${errorMessage}\n\nProvide:\n1. The corrected syntax (in a code block)\n2. A brief explanation of what was fixed\n\nFormat:\n\`\`\`\n[corrected syntax]\n\`\`\`\n\nExplanation: [what was fixed]`;
 
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: this.model,
+      const response = await this.createChatCompletionWithFallback({
         messages: [
           {
             role: 'system',
@@ -434,8 +482,7 @@ Generate ONLY the diagram syntax, nothing else.`;
       });
 
       const content = response.choices[0]?.message?.content?.trim() ?? '';
-      // Remove reasoning tags if present
-      const cleanContent = content.replace(/<thinking>[\s\S]*?<\/thinking>/g, '').trim();
+      const cleanContent = this.stripThinkingTags(content);
 
       const codeBlockMatch = cleanContent.match(/```[\s\S]*?\n([\s\S]*?)```/);
       const fixedSyntax = codeBlockMatch ? codeBlockMatch[1].trim() : syntax;
@@ -525,8 +572,7 @@ Rules:
 Generate ONLY the diagram syntax, nothing else.`;
 
     try {
-      const response = await this.groq!.chat.completions.create({
-        model: this.model,
+      const response = await this.createChatCompletionWithFallback({
         messages: [
           {
             role: 'system',
@@ -542,13 +588,7 @@ Generate ONLY the diagram syntax, nothing else.`;
       });
 
       const content = response.choices[0]?.message?.content?.trim() ?? '';
-      // Remove reasoning tags and code blocks if present
-      const syntax = content
-        .replace(/<think>[\s\S]*?<\/think>/g, '')
-        .replace(/<thinking>[\s\S]*?<\/thinking>/g, '')
-        .trim()
-        .replace(/^```\w*\n|```$/g, '')
-        .trim();
+      const syntax = this.stripThinkingTags(content).replace(/^```\w*\n|```$/g, '').trim();
 
       await this.incrementAIUsage(userId, 'generate');
 

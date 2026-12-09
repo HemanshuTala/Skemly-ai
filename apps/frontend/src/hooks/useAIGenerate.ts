@@ -96,7 +96,7 @@ export function useAIGenerate() {
 
     try {
       // Try streaming endpoint
-      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+      const baseUrl = import.meta.env.VITE_API_URL || '/api/v1';
       const token = localStorage.getItem('accessToken') || localStorage.getItem('token') || '';
 
       let fullSyntax = '';

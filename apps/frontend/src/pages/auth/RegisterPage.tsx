@@ -41,7 +41,7 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-[#09090b] relative overflow-hidden">
       {/* Ambient glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-violet-500/[0.08] blur-3xl" />
+        <div className="absolute top-1/4 left-1/2 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-white/[0.03] blur-3xl" />
       </div>
 
       <motion.div
@@ -177,7 +177,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 transition-all hover:-translate-y-0.5 hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#09090b] shadow-lg shadow-black/30 transition-all hover:-translate-y-0.5 hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
@@ -203,7 +203,7 @@ export default function RegisterPage() {
         {/* Footer */}
         <p className="mt-5 text-center text-sm text-zinc-400">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-violet-300 transition-colors hover:text-violet-200">
+          <Link to="/login" className="font-medium text-white underline-offset-4 hover:underline transition-colors">
             Sign in
           </Link>
         </p>

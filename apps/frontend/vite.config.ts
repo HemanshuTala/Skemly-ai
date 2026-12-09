@@ -52,6 +52,11 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true,
+        bypass(req) {
+          if (req.url && /^\/api-docs(?:[/?]|$)/.test(req.url)) {
+            return req.url;
+          }
+        },
       },
       '/socket.io': {
         target: 'http://localhost:5000',

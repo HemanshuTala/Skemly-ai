@@ -210,14 +210,14 @@ Ensure nodes representing Load Balancers, API Gateways, Microservices, Databases
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Interactive System Interview" size="lg">
-      <div className="flex flex-col min-h-0 max-h-[70vh] custom-scrollbar">
+      <div className="flex flex-col min-h-0 max-h-[76vh]">
         {/* Step Indicator */}
-        <div className="flex items-center gap-1.5 shrink-0 border-b border-white/[0.05] pb-4 mb-6">
+        <div className="flex items-center gap-2 shrink-0 border-b border-white/[0.05] pb-4 mb-5 overflow-x-auto scrollbar-hide">
           {steps.map((step, idx) => (
-            <div key={step.key} className="flex items-center gap-1.5 flex-1 last:flex-none">
+            <div key={step.key} className="flex items-center gap-1.5 shrink-0">
               <div
                 className={cn(
-                  'h-7 w-7 rounded-full flex items-center justify-center text-[10px] font-bold border transition-all',
+                  'h-7 w-7 rounded-full flex items-center justify-center text-[10px] font-bold border transition-all shrink-0',
                   idx === currentStep
                     ? 'bg-white border-white text-[#09090b]'
                     : idx < currentStep
@@ -229,13 +229,13 @@ Ensure nodes representing Load Balancers, API Gateways, Microservices, Databases
               </div>
               <span
                 className={cn(
-                  'text-[10px] font-bold uppercase tracking-wider hidden sm:inline truncate max-w-[80px]',
+                  'text-[10px] font-bold uppercase tracking-wider hidden sm:inline whitespace-nowrap',
                   idx === currentStep ? 'text-white' : 'text-[#52525b]'
                 )}
               >
                 {step.title}
               </span>
-              {idx < steps.length - 1 && <div className="h-px flex-1 bg-white/[0.05]" />}
+              {idx < steps.length - 1 && <div className="h-px w-4 bg-white/[0.08] shrink-0" />}
             </div>
           ))}
         </div>

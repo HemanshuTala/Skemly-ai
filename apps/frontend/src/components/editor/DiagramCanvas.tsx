@@ -37,7 +37,7 @@ import { toPng, toSvg } from 'html-to-image';
 import { parseSyntaxToGraph, graphToSyntax, slugifyId, applySafeAutoLayout } from '@/domain/diagramParser';
 
 const EDGE_STROKE = 'var(--color-primary)';
-const PANEL_MUTED = 'h-9 border-b border-border/80 bg-muted/35 flex items-center px-3 shrink-0';
+const PANEL_MUTED = 'h-10 border-b border-white/[0.06] bg-[#0b0b0f]/95 flex items-center justify-between gap-2 px-3 shrink-0 overflow-x-auto scrollbar-hide whitespace-nowrap';
 
 interface DiagramCanvasProps {
   syntax: string;
@@ -193,8 +193,12 @@ function DiagramCanvasInner({
   }, []);
 
   useEffect(() => {
-    if (!onRegisterPngExporter) return;
-    const exporter = async (opts?: any) => {
+    if (!onRegisterPngExporter && !onRegisterSvgExporter) return;
+
+    const runCanvasSnapshot = async (
+      kind: 'png' | 'svg',
+      opts?: any
+    ): Promise<string> => {
       const root = containerRef.current;
       if (!root || !reactFlowInstance) throw new Error('Canvas root or ReactFlow instance not available');
 
@@ -205,14 +209,10 @@ function DiagramCanvasInner({
 
       const previousSelectedNodeId = selectedNodeId;
       const previousMode = interactionMode;
-      setIsExportingSnapshot(true);
-      setSelectedNodeId(null);
-      setInteractionMode('pan');
-
+      const previousViewport = reactFlowInstance.getViewport();
       const originalNodes = reactFlowInstance.getNodes();
       const originalEdges = reactFlowInstance.getEdges();
 
-      // Filter nodes if area is selection
       const targetNodes = isSelectionArea && originalNodes.some((n) => n.selected)
         ? originalNodes.filter((n) => n.selected)
         : originalNodes;
@@ -221,84 +221,71 @@ function DiagramCanvasInner({
         throw new Error('No nodes available for export');
       }
 
-      // Temporarily clear selection highlights for export
-      reactFlowInstance.setNodes(originalNodes.map((n) => ({ ...n, selected: false })));
-      reactFlowInstance.setEdges(originalEdges.map((e) => ({ ...e, selected: false })));
-
       const flowContainer = root.querySelector('.react-flow') as HTMLElement | null;
       const flowViewport = root.querySelector('.react-flow__viewport') as HTMLElement | null;
-
       if (!flowContainer || !flowViewport) {
         throw new Error('Canvas elements not found');
       }
 
-      const nodesWithBounds = targetNodes.map((n) => {
-        const styleW = Number((n.data as any)?.style?.width);
-        const styleH = Number((n.data as any)?.style?.height);
-        const width = Number(n.width) > 0 ? Number(n.width) : Number.isFinite(styleW) && styleW > 0 ? styleW : 160;
-        const height = Number(n.height) > 0 ? Number(n.height) : Number.isFinite(styleH) && styleH > 0 ? styleH : 60;
-        return {
-          id: n.id,
-          left: n.position.x,
-          right: n.position.x + width,
-          top: n.position.y,
-          bottom: n.position.y + height,
-          width,
-          height,
-        };
-      });
+      setIsExportingSnapshot(true);
+      setSelectedNodeId(null);
+      setInteractionMode('pan');
 
-      const minX = Math.min(...nodesWithBounds.map((n) => n.left));
-      const maxX = Math.max(...nodesWithBounds.map((n) => n.right));
-      const minY = Math.min(...nodesWithBounds.map((n) => n.top));
-      const maxY = Math.max(...nodesWithBounds.map((n) => n.bottom));
+      const targetIds = new Set(targetNodes.map((n) => n.id));
+      reactFlowInstance.setNodes(
+        originalNodes.map((n) => ({
+          ...n,
+          selected: false,
+          hidden: isSelectionArea ? !targetIds.has(n.id) : n.hidden,
+        }))
+      );
+      reactFlowInstance.setEdges(
+        originalEdges.map((e) => ({
+          ...e,
+          selected: false,
+          hidden: isSelectionArea ? !(targetIds.has(e.source) && targetIds.has(e.target)) : e.hidden,
+        }))
+      );
 
-      const contentWidth = maxX - minX;
-      const contentHeight = maxY - minY;
-
-      const boundsWidth = contentWidth + customPadding * 2;
-      const boundsHeight = contentHeight + customPadding * 2;
-
-      const containerWidth = flowContainer.clientWidth;
-      const containerHeight = flowContainer.clientHeight;
-
-      const zoomX = containerWidth / boundsWidth;
-      const zoomY = containerHeight / boundsHeight;
-      const optimalZoom = Math.min(zoomX, zoomY, 1.2);
-      const zoom = Math.max(optimalZoom, 0.2);
-
-      const centerX = minX + contentWidth / 2;
-      const centerY = minY + contentHeight / 2;
-
-      const viewportX = containerWidth / 2 - centerX * zoom;
-      const viewportY = containerHeight / 2 - centerY * zoom;
-
-      reactFlowInstance.setViewport({ x: viewportX, y: viewportY, zoom }, { duration: 0 });
-      await new Promise<void>((resolve) => window.setTimeout(() => resolve(), 300));
-
-      let bgColor: string | undefined = '#09090b';
-      if (bgSetting === 'transparent') {
-        bgColor = undefined;
-      } else if (bgSetting === 'light') {
-        bgColor = '#ffffff';
+      if (bgSetting === 'light') {
+        root.style.setProperty('--color-primary', '#09090b');
       }
 
-      const requestedScale = Math.max(1, Math.min(Number(scale) || 2, 3));
-      const maxPixels = 64 * 1024 * 1024;
-      const targetPixels = (containerWidth * requestedScale) * (containerHeight * requestedScale);
-      let safeScale = requestedScale;
-      if (targetPixels > maxPixels || containerWidth * requestedScale > 14000 || containerHeight * requestedScale > 14000) {
-        safeScale = Math.max(1, Math.floor(Math.sqrt(maxPixels / (containerWidth * containerHeight))));
-      }
+      try {
+        const nodesWithBounds = targetNodes.map((n) => {
+          const styleW = Number((n.data as any)?.style?.width);
+          const styleH = Number((n.data as any)?.style?.height);
+          const width = Number(n.width) > 0 ? Number(n.width) : Number.isFinite(styleW) && styleW > 0 ? styleW : 168;
+          const height = Number(n.height) > 0 ? Number(n.height) : Number.isFinite(styleH) && styleH > 0 ? styleH : 64;
+          return {
+            left: n.position.x,
+            right: n.position.x + width,
+            top: n.position.y,
+            bottom: n.position.y + height,
+          };
+        });
 
-      const dataUrl = await toPng(flowViewport, {
-        cacheBust: true,
-        pixelRatio: safeScale,
-        backgroundColor: bgColor,
-        width: containerWidth,
-        height: containerHeight,
-        skipFonts: false,
-        filter: (node) => {
+        const minX = Math.min(...nodesWithBounds.map((n) => n.left));
+        const maxX = Math.max(...nodesWithBounds.map((n) => n.right));
+        const minY = Math.min(...nodesWithBounds.map((n) => n.top));
+        const maxY = Math.max(...nodesWithBounds.map((n) => n.bottom));
+
+        const contentWidth = Math.max(120, maxX - minX);
+        const contentHeight = Math.max(80, maxY - minY);
+        const exportWidth = Math.ceil(contentWidth + customPadding * 2);
+        const exportHeight = Math.ceil(contentHeight + customPadding * 2);
+
+        reactFlowInstance.setViewport({ x: customPadding - minX, y: customPadding - minY, zoom: 1 }, { duration: 0 });
+        await new Promise<void>((resolve) => window.setTimeout(() => resolve(), 180));
+
+        const bgColor =
+          bgSetting === 'transparent'
+            ? undefined
+            : bgSetting === 'light'
+              ? '#ffffff'
+              : '#09090b';
+
+        const filter = (node: Node | HTMLElement | any) => {
           if (!(node instanceof Element)) return true;
           const classList = node.classList;
           return !(
@@ -313,130 +300,76 @@ function DiagramCanvasInner({
             classList.contains('react-flow__panel') ||
             node.getAttribute('data-testid')?.includes('panel')
           );
-        },
-      });
-
-      reactFlowInstance.setNodes(originalNodes);
-      reactFlowInstance.setEdges(originalEdges);
-      setSelectedNodeId(previousSelectedNodeId);
-      setInteractionMode(previousMode);
-      setIsExportingSnapshot(false);
-
-      return dataUrl;
-    };
-
-    onRegisterPngExporter(exporter);
-    return () => onRegisterPngExporter(null);
-  }, [onRegisterPngExporter, reactFlowInstance, selectedNodeId, interactionMode]);
-
-  useEffect(() => {
-    if (!onRegisterSvgExporter) return;
-    const svgExporter = async (opts?: any) => {
-      const root = containerRef.current;
-      if (!root || !reactFlowInstance) throw new Error('Canvas root or ReactFlow instance not available');
-
-      const isSelectionArea = opts?.area === 'selection';
-      const bgSetting = opts?.background || 'dark';
-      const customPadding = Number(opts?.padding) >= 0 ? Number(opts?.padding) : 40;
-
-      const flowContainer = root.querySelector('.react-flow') as HTMLElement | null;
-      const flowViewport = root.querySelector('.react-flow__viewport') as HTMLElement | null;
-      if (!flowContainer || !flowViewport) throw new Error('Canvas elements not found');
-
-      const originalNodes = reactFlowInstance.getNodes();
-      const originalEdges = reactFlowInstance.getEdges();
-
-      const targetNodes = isSelectionArea && originalNodes.some((n) => n.selected)
-        ? originalNodes.filter((n) => n.selected)
-        : originalNodes;
-
-      if (targetNodes.length === 0) {
-        throw new Error('No nodes available for SVG export');
-      }
-
-      reactFlowInstance.setNodes(originalNodes.map((n) => ({ ...n, selected: false })));
-      reactFlowInstance.setEdges(originalEdges.map((e) => ({ ...e, selected: false })));
-
-      // Align viewport bounds
-      const nodesWithBounds = targetNodes.map((n) => {
-        const styleW = Number((n.data as any)?.style?.width);
-        const styleH = Number((n.data as any)?.style?.height);
-        const width = Number(n.width) > 0 ? Number(n.width) : Number.isFinite(styleW) && styleW > 0 ? styleW : 160;
-        const height = Number(n.height) > 0 ? Number(n.height) : Number.isFinite(styleH) && styleH > 0 ? styleH : 60;
-        return {
-          left: n.position.x,
-          right: n.position.x + width,
-          top: n.position.y,
-          bottom: n.position.y + height,
         };
-      });
 
-      const minX = Math.min(...nodesWithBounds.map((n) => n.left));
-      const maxX = Math.max(...nodesWithBounds.map((n) => n.right));
-      const minY = Math.min(...nodesWithBounds.map((n) => n.top));
-      const maxY = Math.max(...nodesWithBounds.map((n) => n.bottom));
+        const exportStyle = {
+          width: `${exportWidth}px`,
+          height: `${exportHeight}px`,
+          transform: `translate(${customPadding - minX}px, ${customPadding - minY}px) scale(1)`,
+        };
 
-      const contentWidth = maxX - minX;
-      const contentHeight = maxY - minY;
-      const boundsWidth = contentWidth + customPadding * 2;
-      const boundsHeight = contentHeight + customPadding * 2;
-      const containerWidth = flowContainer.clientWidth;
-      const containerHeight = flowContainer.clientHeight;
+        if (kind === 'svg') {
+          const dataUrl = await toSvg(flowViewport, {
+            cacheBust: true,
+            backgroundColor: bgColor,
+            width: exportWidth,
+            height: exportHeight,
+            style: exportStyle,
+            filter,
+          });
+          if (dataUrl.startsWith('data:image/svg+xml;utf8,')) {
+            return decodeURIComponent(dataUrl.replace('data:image/svg+xml;utf8,', ''));
+          }
+          if (dataUrl.startsWith('data:image/svg+xml;base64,')) {
+            return atob(dataUrl.replace('data:image/svg+xml;base64,', ''));
+          }
+          return dataUrl;
+        }
 
-      const zoomX = containerWidth / boundsWidth;
-      const zoomY = containerHeight / boundsHeight;
-      const zoom = Math.max(Math.min(zoomX, zoomY, 1.2), 0.2);
+        const requestedScale = Math.max(1, Math.min(Number(scale) || 2, 3));
+        const maxPixels = 64 * 1024 * 1024;
+        const targetPixels = exportWidth * requestedScale * (exportHeight * requestedScale);
+        let safeScale = requestedScale;
+        if (
+          targetPixels > maxPixels ||
+          exportWidth * requestedScale > 14000 ||
+          exportHeight * requestedScale > 14000
+        ) {
+          safeScale = Math.max(1, Math.floor(Math.sqrt(maxPixels / (exportWidth * exportHeight))));
+        }
 
-      const centerX = minX + contentWidth / 2;
-      const centerY = minY + contentHeight / 2;
-      const viewportX = containerWidth / 2 - centerX * zoom;
-      const viewportY = containerHeight / 2 - centerY * zoom;
-
-      reactFlowInstance.setViewport({ x: viewportX, y: viewportY, zoom }, { duration: 0 });
-      await new Promise<void>((resolve) => window.setTimeout(() => resolve(), 300));
-
-      let bgColor: string | undefined = '#09090b';
-      if (bgSetting === 'transparent') {
-        bgColor = undefined;
-      } else if (bgSetting === 'light') {
-        bgColor = '#ffffff';
+        return await toPng(flowViewport, {
+          cacheBust: true,
+          pixelRatio: safeScale,
+          backgroundColor: bgColor,
+          width: exportWidth,
+          height: exportHeight,
+          style: exportStyle,
+          skipFonts: false,
+          filter,
+        });
+      } finally {
+        root.style.removeProperty('--color-primary');
+        reactFlowInstance.setNodes(originalNodes);
+        reactFlowInstance.setEdges(originalEdges);
+        reactFlowInstance.setViewport(previousViewport, { duration: 0 });
+        setSelectedNodeId(previousSelectedNodeId);
+        setInteractionMode(previousMode);
+        setIsExportingSnapshot(false);
       }
-
-      const dataUrl = await toSvg(flowViewport, {
-        cacheBust: true,
-        backgroundColor: bgColor,
-        filter: (node) => {
-          if (!(node instanceof Element)) return true;
-          const classList = node.classList;
-          return !(
-            classList.contains('export-ignore') ||
-            classList.contains('react-flow__controls') ||
-            classList.contains('react-flow__minimap') ||
-            classList.contains('react-flow__attribution') ||
-            classList.contains('react-flow__handle') ||
-            classList.contains('react-flow__nodesselection') ||
-            classList.contains('react-flow__selection') ||
-            classList.contains('react-flow__edgeupdater') ||
-            classList.contains('react-flow__panel') ||
-            node.getAttribute('data-testid')?.includes('panel')
-          );
-        },
-      });
-
-      reactFlowInstance.setNodes(originalNodes);
-      reactFlowInstance.setEdges(originalEdges);
-
-      if (dataUrl.startsWith('data:image/svg+xml;utf8,')) {
-        return decodeURIComponent(dataUrl.replace('data:image/svg+xml;utf8,', ''));
-      } else if (dataUrl.startsWith('data:image/svg+xml;base64,')) {
-        return atob(dataUrl.replace('data:image/svg+xml;base64,', ''));
-      }
-      return dataUrl;
     };
 
-    onRegisterSvgExporter(svgExporter);
-    return () => onRegisterSvgExporter(null);
-  }, [onRegisterSvgExporter, reactFlowInstance]);
+    if (onRegisterPngExporter) {
+      onRegisterPngExporter((opts?: any) => runCanvasSnapshot('png', opts));
+    }
+    if (onRegisterSvgExporter) {
+      onRegisterSvgExporter((opts?: any) => runCanvasSnapshot('svg', opts));
+    }
+    return () => {
+      onRegisterPngExporter?.(null);
+      onRegisterSvgExporter?.(null);
+    };
+  }, [onRegisterPngExporter, onRegisterSvgExporter, reactFlowInstance, selectedNodeId, interactionMode]);
 
   // Register a direct style-patcher so the parent can update node styles in-place
   // without going through the syntax → parse → visualData roundtrip (which loses styles).
@@ -1193,131 +1126,113 @@ function DiagramCanvasInner({
         onCanvasUserGesture?.();
         const payload = JSON.parse(raw) as { kind?: string; label?: string; snippet?: string; color?: string; icon?: string; id?: string; shape?: string; width?: number; height?: number; fillColor?: string; strokeColor?: string };
         
-        const pos = reactFlowInstance.screenToFlowPosition({
+        const rawPos = reactFlowInstance.screenToFlowPosition({
           x: event.clientX,
           y: event.clientY,
         });
+        const pos = snapToGrid
+          ? { x: Math.round(rawPos.x / 20) * 20, y: Math.round(rawPos.y / 20) * 20 }
+          : rawPos;
 
-        // Use the snippet system to handle complex items (like mini flows)
-        const subgraph = parseSyntaxToGraph(payload.snippet || '');
-        
-        if (subgraph.nodes.length > 0) {
-          // Offset the subgraph to drop position
-          const minX = Math.min(...subgraph.nodes.map(n => n.position.x));
-          const minY = Math.min(...subgraph.nodes.map(n => n.position.y));
+        const snippetStr = String(payload.snippet || '').trim();
+        const isMultiNodeSnippet =
+          payload.id === 'mini' ||
+          payload.id === 'crud' ||
+          /-->|->|==>|-\.->/.test(snippetStr);
 
-          const newNodes = subgraph.nodes.map(n => ({
-            ...n,
-            id: `n-${Date.now()}-${slugifyId(n.id)}-${Math.random().toString(16).slice(2, 5)}`,
-            position: {
-              x: (n.position.x - minX) + pos.x,
-              y: (n.position.y - minY) + pos.y
-            }
-          }));
+        if (isMultiNodeSnippet && snippetStr) {
+          const subgraph = parseSyntaxToGraph(snippetStr);
+          if (subgraph.nodes.length > 0) {
+            const minX = Math.min(...subgraph.nodes.map((n) => n.position.x));
+            const minY = Math.min(...subgraph.nodes.map((n) => n.position.y));
 
-          // Re-map edges for the new node IDs
-          const idMap = new Map(subgraph.nodes.map((n, i) => [n.id, newNodes[i].id]));
-          const newEdges = subgraph.edges.map(e => ({
-            ...e,
-            id: `e-${idMap.get(e.source)}-${idMap.get(e.target)}-${Date.now()}`,
-            source: idMap.get(e.source)!,
-            target: idMap.get(e.target)!
-          }));
-
-          setNodes((nds: Node[]) => [...nds, ...newNodes]);
-          setEdges((eds: Edge[]) => [...eds, ...newEdges]);
-        } else {
-          // Preserve all canonical shape kinds without degrading to generic 'node'
-          const kind = payload.kind || 'node';
-          // Get default label for resizable shapes - capitalize first letter
-          const shapeDefault = payload.shape 
-            ? payload.shape.charAt(0).toUpperCase() + payload.shape.slice(1)
-            : 'Shape';
-          const label = payload.kind === 'resizableShape' 
-            ? (payload.label || shapeDefault)
-            : String(payload.label || 'Node');
-          const id = `n-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`;
-          
-          // Handle resizable shapes
-          if (payload.kind === 'resizableShape') {
-            const shape = payload.shape || 'rectangle';
-            const width = payload.width || 120;
-            const height = payload.height || 80;
-            const newNode: Node = {
-              id,
-              type: 'resizableShape',
-              position: pos,
-              width,
-              height,
-              data: {
-                // NOTE: Do NOT put onDimensionsChange/onLabelChange here.
-                // nodesForReactFlow memo injects fresh callbacks on every render.
-                label,
-                shape,
-                style: {
-                  fillColor: payload.fillColor || '#18181b',
-                  strokeColor: payload.strokeColor || '#3f3f46',
-                  strokeWidth: 2,
-                  fontSize: 14,
-                  color: '#ffffff',
-                },
+            const newNodes = subgraph.nodes.map((n) => ({
+              ...n,
+              id: `n-${Date.now()}-${slugifyId(n.id)}-${Math.random().toString(16).slice(2, 5)}`,
+              position: {
+                x: n.position.x - minX + pos.x,
+                y: n.position.y - minY + pos.y,
               },
-            };
-            onCanvasUserGesture?.();
-            setNodes((nds: Node[]) => [...nds, newNode]);
+            }));
+
+            const idMap = new Map(subgraph.nodes.map((n, i) => [n.id, newNodes[i].id]));
+            const newEdges = subgraph.edges.map((e) => ({
+              ...e,
+              id: `e-${idMap.get(e.source)}-${idMap.get(e.target)}-${Date.now()}`,
+              source: idMap.get(e.source)!,
+              target: idMap.get(e.target)!,
+            }));
+
+            setNodes((nds: Node[]) => [...nds, ...newNodes]);
+            setEdges((eds: Edge[]) => [...eds, ...newEdges]);
             return;
           }
+        }
 
-          // Determine fill color from palette color or use default
-          const getCategoryFillColor = (catColor?: string) => {
-            if (!catColor) return '#27272a';
-            // Map palette colors to fill colors
-            const colorMap: Record<string, string> = {
-              '#3b82f6': '#1e3a5f', // Blue
-              '#10b981': '#1e3a2f', // Green  
-              '#ef4444': '#3d1f1f', // Red
-              '#8b5cf6': '#2d1f3f', // Purple
-              '#f59e0b': '#3d2a0f', // Amber
-              '#0ea5e9': '#1e2d4a', // Sky
-              '#ec4899': '#3d1f2f', // Pink
-              '#22c55e': '#1e3a2f', // Green
-            };
-            return colorMap[catColor] || catColor;
-          };
-          
-          const fillColor = getCategoryFillColor(payload.color);
-          const strokeColor = payload.color || '#ffffff';
-          
+        const kind = payload.kind || 'node';
+        const shapeDefault = payload.shape
+          ? payload.shape.charAt(0).toUpperCase() + payload.shape.slice(1)
+          : 'Shape';
+        const label =
+          payload.kind === 'resizableShape'
+            ? payload.label || shapeDefault
+            : String(payload.label || 'Node');
+        const id = `n-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`;
+
+        if (payload.kind === 'resizableShape') {
+          const shape = payload.shape || 'rectangle';
+          const width = payload.width || 120;
+          const height = payload.height || 80;
           const newNode: Node = {
             id,
-            type: 'diagramNode',
+            type: 'resizableShape',
             position: pos,
-            data: { 
-              label, 
-              kind,
-              icon: payload.icon || payload.id, // Store icon for display
+            width,
+            height,
+            selected: true,
+            data: {
+              label,
+              shape,
               style: {
-                fillColor: fillColor,
-                strokeColor: strokeColor,
+                fillColor: payload.fillColor || '#18181b',
+                strokeColor: payload.strokeColor || '#e4e4e7',
                 strokeWidth: 2,
-                fontSize: 12,
+                fontSize: 13,
                 color: '#ffffff',
-                iconColor: strokeColor
-              }
+              },
             },
           };
-          console.log('[Canvas] Creating new node:', newNode);
-          setNodes((nds: Node[]) => {
-            const updated = [...nds, newNode];
-            console.log('[Canvas] Node added, total nodes:', updated.length);
-            return updated;
-          });
+          setNodes((nds: Node[]) => [...nds.map((n) => ({ ...n, selected: false })), newNode]);
+          setSelectedNodeId(id);
+          return;
         }
+
+        const newNode: Node = {
+          id,
+          type: 'diagramNode',
+          position: pos,
+          selected: true,
+          data: {
+            label,
+            kind,
+            icon: payload.icon || payload.id,
+            style: {
+              fillColor: payload.fillColor || '#18181b',
+              strokeColor: payload.strokeColor || '#e4e4e7',
+              strokeWidth: 1.5,
+              fontSize: 12,
+              color: '#ffffff',
+              iconColor: '#ffffff',
+            },
+          },
+        };
+        setNodes((nds: Node[]) => [...nds.map((n) => ({ ...n, selected: false })), newNode]);
+        setSelectedNodeId(id);
       } catch (err) {
         console.error('[Canvas] Drop handling failed:', err);
       }
     },
-    [reactFlowInstance, setNodes, setEdges, onCanvasUserGesture, handleNodeDimensionsChange, handleNodeLabelChange, onUserGraphChange]
+    [reactFlowInstance, setNodes, setEdges, onCanvasUserGesture, snapToGrid]
   );
 
   const confirmAddNode = useCallback(() => {
@@ -1369,7 +1284,7 @@ function DiagramCanvasInner({
     const parent = nodes.find(n => n.id === selectedNodeId);
     if (!parent) return;
 
-    const style = getNodeStyle(parent.data, (parent.data as any)?.kind || 'node');
+    const style = getNodeStyle((parent.data as any)?.kind || 'node', parent.data);
     const spacing = 120;
 
     let nextPos = { ...parent.position };
@@ -1471,19 +1386,19 @@ function DiagramCanvasInner({
       )}
 
       <div className={cn(PANEL_MUTED, 'export-ignore', 'z-[60]')}>
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Live Canvas</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+          <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-zinc-400">Live Canvas</span>
         </div>
-        <span className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setSnapToGrid((v) => !v)}
             className={cn(
-              "px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-wider transition-all",
+              "h-7 px-2.5 rounded-md border text-[10px] font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0",
               snapToGrid
-                ? 'bg-primary/20 border-primary/40 text-primary shadow-[0_0_12px_rgba(var(--color-primary),0.2)]'
-                : 'bg-background/40 border-border/60 text-muted-foreground hover:border-border hover:text-foreground'
+                ? 'bg-white border-white text-[#09090b] shadow-sm'
+                : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-white'
             )}
           >
             Snap {snapToGrid ? 'On' : 'Off'}
@@ -1491,28 +1406,28 @@ function DiagramCanvasInner({
           <button
             type="button"
             onClick={() => autoLayout()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/60 bg-background/40 text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:border-border hover:text-foreground transition-all hover:bg-background/60"
+            className="flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-white/[0.08] bg-white/[0.03] text-[10px] font-bold uppercase tracking-wider text-zinc-300 hover:border-white/20 hover:text-white transition-all hover:bg-white/[0.06] whitespace-nowrap shrink-0"
           >
             <Maximize2 className="w-3 h-3" />
-            Auto Layout
+            Layout
           </button>
 
           {onViewChange && (
-            <div className="flex items-center gap-1.5 ml-1 border-l border-border/40 pl-3">
-              <span className="text-[10px] font-bold text-muted-foreground/60 uppercase">Active View:</span>
+            <div className="flex items-center gap-1.5 ml-1 border-l border-white/[0.08] pl-2 shrink-0">
               <select
+                aria-label="Active View"
                 value={currentView}
                 onChange={(e) => onViewChange(e.target.value)}
-                className="h-8 rounded-lg border border-white/10 bg-[#111115] px-2.5 text-[10px] font-semibold uppercase tracking-wider text-foreground/80 outline-none transition-all hover:border-white/20 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-400/10 cursor-pointer"
+                className="h-7 rounded-md border border-white/10 bg-[#141418] px-2 text-[10px] font-semibold tracking-wide text-zinc-200 outline-none transition-all hover:border-white/25 focus:border-white/40 cursor-pointer max-w-[128px] whitespace-nowrap"
               >
-                <option value="all">Logical View (All)</option>
-                <option value="infrastructure">Infrastructure View</option>
+                <option value="all">Logical View</option>
+                <option value="infrastructure">Infrastructure</option>
                 <option value="data">Data View</option>
                 <option value="security">Security View</option>
               </select>
             </div>
           )}
-        </span>
+        </div>
       </div>
 
       <div
@@ -1589,9 +1504,8 @@ function DiagramCanvasInner({
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10 p-6">
               <div className="max-w-[340px] w-full rounded-2xl border border-white/10 bg-[#111115]/95 backdrop-blur-md p-6 text-center shadow-[0_18px_60px_rgba(0,0,0,0.35)]">
                 <div className="relative mx-auto w-12 h-12 mb-4">
-                  <div className="absolute inset-0 rounded-full bg-violet-400/10" />
-                  <div className="relative w-full h-full rounded-full bg-violet-400/10 border border-violet-300/20 flex items-center justify-center">
-                    <svg viewBox="0 0 24 24" className="w-6 h-6 text-violet-200" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <div className="relative w-full h-full rounded-full bg-white/[0.06] border border-white/15 flex items-center justify-center">
+                    <svg viewBox="0 0 24 24" className="w-6 h-6 text-white" fill="none" stroke="currentColor" strokeWidth="1.5">
                       <rect x="3" y="8" width="7" height="5" rx="1" />
                       <rect x="14" y="3" width="7" height="5" rx="1" />
                       <rect x="14" y="14" width="7" height="5" rx="1" />
@@ -1602,10 +1516,10 @@ function DiagramCanvasInner({
                 </div>
                 <h3 className="text-sm font-semibold text-foreground mb-1">Canvas is empty</h3>
                 <p className="text-xs text-muted-foreground mb-4">
-                  Start typing in the code editor, or right-click to add elements
+                  Start typing in the code editor, drag shapes here, or right-click to add elements
                 </p>
                 <div className="text-left bg-black/20 border border-white/[0.07] rounded-lg p-2.5 font-mono text-[10px] text-muted-foreground">
-                  <div className="text-violet-200">[Start]</div>
+                  <div className="text-white">[Start]</div>
                   <div>{'--> [Process]'}</div>
                   <div>{'[Process] --> {Decision}'}</div>
                 </div>

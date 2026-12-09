@@ -62,7 +62,7 @@ export function ColorPicker({ value, onChange, className }: ColorPickerProps) {
             onChange(normalizeHex(next));
           }
         }}
-        className="h-8 flex-1 rounded-lg border border-white/[0.08] bg-white/[0.02] px-2 font-mono text-[11px] outline-none focus:border-white/[0.20] focus:bg-white/[0.03] text-white"
+        className="h-8 w-[84px] shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.02] px-2 font-mono text-[11px] outline-none focus:border-white/[0.20] focus:bg-white/[0.03] text-white"
         spellCheck={false}
       />
     </div>

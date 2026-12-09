@@ -60,19 +60,19 @@ function NavItem({
       className={cn(
         'relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-150 group select-none',
         active
-          ? 'bg-violet-400/[0.09] text-white ring-1 ring-inset ring-violet-300/[0.10]'
+          ? 'bg-white/[0.08] text-white ring-1 ring-inset ring-white/15'
           : 'text-[#71717a] hover:text-[#d4d4d8] hover:bg-white/[0.04]'
       )}
     >
       {active && (
-        <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-violet-400" />
+        <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-white" />
       )}
       <Icon
         size={15}
         strokeWidth={active ? 2 : 1.5}
         className={cn(
           'shrink-0 transition-colors',
-          active ? 'text-violet-200' : 'text-[#52525b] group-hover:text-[#a1a1aa]'
+          active ? 'text-white' : 'text-[#52525b] group-hover:text-[#a1a1aa]'
         )}
       />
       <span className="flex-1 tracking-[-0.01em]">{item.name}</span>
@@ -252,7 +252,7 @@ function Sidebar({
         <Link
           to="/diagram/new"
           onClick={onClose}
-          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-violet-400/20 bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-2 text-[12px] font-semibold text-white shadow-lg shadow-violet-950/30 transition-all hover:-translate-y-0.5 hover:from-violet-500 hover:to-indigo-500 group"
+          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white px-3 py-2 text-[12px] font-semibold text-[#09090b] shadow-lg shadow-black/30 transition-all hover:-translate-y-0.5 hover:bg-zinc-200 group"
         >
           <Plus size={13} strokeWidth={2.5} />
           New Diagram
@@ -314,7 +314,7 @@ function Sidebar({
             className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/[0.04] transition-colors text-left"
             aria-expanded={userMenuOpen}
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-violet-300/15 bg-violet-400/10 text-[11px] font-bold text-violet-100">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.08] text-[11px] font-bold text-white">
               {initials}
             </div>
             <div className="flex-1 min-w-0">
@@ -424,7 +424,7 @@ function Topbar({
         {user?.plan === 'free' && (
           <button
             onClick={onUpgrade}
-            className="hidden min-h-9 items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-violet-500 sm:flex"
+            className="hidden min-h-9 items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[11px] font-semibold text-[#09090b] transition-colors hover:bg-zinc-200 sm:flex"
           >
             <Zap size={11} strokeWidth={2.5} />
             Upgrade

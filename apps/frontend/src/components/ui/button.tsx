@@ -34,17 +34,17 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const baseStyles = 'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 relative overflow-hidden';
+    const baseStyles = 'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 relative overflow-hidden';
     
     const variants = {
-      primary: 'bg-violet-600 text-white shadow-[0_6px_20px_rgba(124,58,237,0.2)] hover:bg-violet-500 hover:shadow-[0_8px_24px_rgba(124,58,237,0.28)]',
+      primary: 'bg-white text-[#09090b] shadow-[0_6px_20px_rgba(255,255,255,0.12)] hover:bg-zinc-200 hover:shadow-[0_8px_24px_rgba(255,255,255,0.18)]',
       secondary: 'border border-white/[0.08] bg-white/[0.04] text-zinc-100 hover:border-white/[0.14] hover:bg-white/[0.08]',
       ghost: 'text-zinc-400 hover:bg-white/[0.05] hover:text-white',
       danger: 'bg-rose-500 text-white shadow-sm hover:bg-rose-400',
       success: 'bg-emerald-400 text-emerald-950 shadow-sm hover:bg-emerald-300',
       outline: 'border border-white/[0.1] bg-transparent text-zinc-200 hover:border-white/[0.2] hover:bg-white/[0.04]',
-      gradient: 'border border-violet-400/20 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-950/30 hover:from-violet-500 hover:to-indigo-500',
-      glow: 'bg-violet-500 text-white shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:bg-violet-400 hover:shadow-[0_0_28px_rgba(139,92,246,0.42)]',
+      gradient: 'border border-white/25 bg-gradient-to-r from-white to-zinc-200 text-[#09090b] shadow-lg shadow-black/40 hover:from-zinc-100 hover:to-white',
+      glow: 'bg-white text-[#09090b] shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:bg-zinc-100 hover:shadow-[0_0_28px_rgba(255,255,255,0.3)]',
     };
     
     const sizes = {
