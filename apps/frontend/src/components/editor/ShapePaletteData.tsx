@@ -990,18 +990,27 @@ function PanelLeft({ className }: { className?: string }) {
   );
 }
 
+function getShapeInsertSnippet(item: ShapePaletteItem): string {
+  if (item.nodeKind === 'resizableShape') {
+    const label = item.defaultNodeLabel || item.label;
+    return `[${label}|w:${item.width || 120},h:${item.height || 80},shape:${item.shape || 'rectangle'}]`;
+  }
+  return item.snippet || (item.defaultNodeLabel ? `[${item.defaultNodeLabel}]` : `[${item.label}]`);
+}
+
 export function ShapeCard({ item, onInsert }: { item: ShapePaletteItem; onInsert: (s: string) => void }) {
   const IconComponent = SHAPE_ICONS[item.id];
-  
+  const insertSnippet = getShapeInsertSnippet(item);
+
   return (
     <div
       role="button"
       tabIndex={0}
-      onClick={() => onInsert(item.snippet || (item.defaultNodeLabel ? `[${item.defaultNodeLabel}]` : `[${item.label}]`))}
+      onClick={() => onInsert(insertSnippet)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          onInsert(item.snippet || (item.defaultNodeLabel ? `[${item.defaultNodeLabel}]` : `[${item.label}]`));
+          onInsert(insertSnippet);
         }
       }}
       draggable

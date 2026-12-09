@@ -178,10 +178,21 @@ export const CodeEditor = memo(function CodeEditor({
           const model = editor.getModel();
           const sel = editor.getSelection();
           if (!model || !sel) return;
+
+          const startLine = model.getLineContent(sel.startLineNumber);
+          const endLine = model.getLineContent(sel.endLineNumber);
+          const beforeText = startLine.slice(0, sel.startColumn - 1);
+          const afterText = endLine.slice(sel.endColumn - 1);
+
+          const clean = text.replace(/^\n+|\n+$/g, '');
+          const prefix = beforeText.trim().length > 0 ? '\n' : '';
+          const suffix = afterText.trim().length > 0 ? '\n' : '';
+          const formattedText = `${prefix}${clean}${suffix}`;
+
           editor.executeEdits('shape-palette', [
             {
               range: sel,
-              text,
+              text: formattedText,
               forceMoveMarkers: true,
             },
           ]);

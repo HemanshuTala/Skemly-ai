@@ -89,4 +89,22 @@ describe('Frontend Diagram Domain Engine Tests', () => {
     const labeled = graph.edges.find((e) => e.source === 'api-gateway' && e.target === 'order-service');
     assert.strictEqual(labeled?.label, 'HTTPS');
   });
+
+  it('Connector & Resizable Shape Parser: parses <--> , -->>, -|, and shape attributes', () => {
+    const graph = parseSyntaxToGraph(`[Service A] <--> [Service B]
+[Producer] -->> [Queue]
+[Step 1] -| [Step 2]
+[Circle|w:100,h:100,shape:circle]`);
+
+    assert.strictEqual(graph.nodes.length, 7);
+    assert.strictEqual(graph.edges.length, 3);
+    assert.ok(!graph.nodes.some((n) => String(n.data?.label).includes('<') || String(n.data?.label).includes('>')));
+    const bi = graph.edges.find((e) => e.source === 'service-a' && e.target === 'service-b');
+    assert.ok(bi?.markerStart, 'Bidirectional <--> should include markerStart');
+    const asyncEdge = graph.edges.find((e) => e.source === 'producer' && e.target === 'queue');
+    assert.ok(asyncEdge?.style?.strokeDasharray, 'Async -->> should set strokeDasharray');
+    const circleNode = graph.nodes.find((n) => n.id === 'circle');
+    assert.strictEqual(circleNode?.type, 'resizableShape');
+    assert.strictEqual(circleNode?.width, 100);
+  });
 });

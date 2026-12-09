@@ -37,7 +37,7 @@ import { toPng, toSvg } from 'html-to-image';
 import { parseSyntaxToGraph, graphToSyntax, slugifyId, applySafeAutoLayout } from '@/domain/diagramParser';
 
 const EDGE_STROKE = 'var(--color-primary)';
-const PANEL_MUTED = 'h-10 border-b border-white/[0.06] bg-[#0b0b0f]/95 flex items-center justify-between gap-2 px-3 shrink-0 overflow-x-auto scrollbar-hide whitespace-nowrap';
+const PANEL_MUTED = 'min-h-10 border-b border-white/[0.06] bg-[#0b0b0f]/95 flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 shrink-0';
 
 interface DiagramCanvasProps {
   syntax: string;
@@ -1148,17 +1148,18 @@ function DiagramCanvasInner({
         const isMultiNodeSnippet =
           payload.id === 'mini' ||
           payload.id === 'crud' ||
-          /-->|->|==>|-\.->/.test(snippetStr);
+          /<-->|-->>|-->|->|==>|-\.->|-\|/.test(snippetStr);
 
         if (isMultiNodeSnippet && snippetStr) {
           const subgraph = parseSyntaxToGraph(snippetStr);
           if (subgraph.nodes.length > 0) {
             const minX = Math.min(...subgraph.nodes.map((n) => n.position.x));
             const minY = Math.min(...subgraph.nodes.map((n) => n.position.y));
+            const ts = Date.now();
 
-            const newNodes = subgraph.nodes.map((n) => ({
+            const newNodes = subgraph.nodes.map((n, idx) => ({
               ...n,
-              id: `n-${Date.now()}-${slugifyId(n.id)}-${Math.random().toString(16).slice(2, 5)}`,
+              id: `n-${ts}-${idx}-${slugifyId(n.id)}-${Math.random().toString(16).slice(2, 5)}`,
               position: {
                 x: n.position.x - minX + pos.x,
                 y: n.position.y - minY + pos.y,
@@ -1166,14 +1167,14 @@ function DiagramCanvasInner({
             }));
 
             const idMap = new Map(subgraph.nodes.map((n, i) => [n.id, newNodes[i].id]));
-            const newEdges = subgraph.edges.map((e) => ({
+            const newEdges = subgraph.edges.map((e, idx) => ({
               ...e,
-              id: `e-${idMap.get(e.source)}-${idMap.get(e.target)}-${Date.now()}`,
+              id: `e-${idMap.get(e.source)}-${idMap.get(e.target)}-${ts}-${idx}`,
               source: idMap.get(e.source)!,
               target: idMap.get(e.target)!,
             }));
 
-            setNodes((nds: Node[]) => [...nds, ...newNodes]);
+            setNodes((nds: Node[]) => [...nds.map((n) => ({ ...n, selected: false })), ...newNodes]);
             setEdges((eds: Edge[]) => [...eds, ...newEdges]);
             return;
           }
@@ -1400,12 +1401,12 @@ function DiagramCanvasInner({
           <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
           <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-zinc-400">Live Canvas</span>
         </div>
-        <div className="ml-auto flex items-center gap-1.5 shrink-0">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 min-w-0">
           <button
             type="button"
             onClick={() => setSnapToGrid((v) => !v)}
             className={cn(
-              "h-7 px-2.5 rounded-md border text-[10px] font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0",
+              "h-7 px-2 rounded-md border text-[10px] font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0",
               snapToGrid
                 ? 'bg-white border-white text-[#09090b] shadow-sm'
                 : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-white'
@@ -1416,19 +1417,19 @@ function DiagramCanvasInner({
           <button
             type="button"
             onClick={() => autoLayout()}
-            className="flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-white/[0.08] bg-white/[0.03] text-[10px] font-bold uppercase tracking-wider text-zinc-300 hover:border-white/20 hover:text-white transition-all hover:bg-white/[0.06] whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 h-7 px-2 rounded-md border border-white/[0.08] bg-white/[0.03] text-[10px] font-bold uppercase tracking-wider text-zinc-300 hover:border-white/20 hover:text-white transition-all hover:bg-white/[0.06] whitespace-nowrap shrink-0"
           >
             <Maximize2 className="w-3 h-3" />
             Layout
           </button>
 
           {onViewChange && (
-            <div className="flex items-center gap-1.5 ml-1 border-l border-white/[0.08] pl-2 shrink-0">
+            <div className="flex items-center gap-1.5 pl-1.5 shrink-0">
               <select
                 aria-label="Active View"
                 value={currentView}
                 onChange={(e) => onViewChange(e.target.value)}
-                className="h-7 rounded-md border border-white/10 bg-[#141418] px-2 text-[10px] font-semibold tracking-wide text-zinc-200 outline-none transition-all hover:border-white/25 focus:border-white/40 cursor-pointer max-w-[128px] whitespace-nowrap"
+                className="h-7 rounded-md border border-white/10 bg-[#141418] px-2 text-[10px] font-semibold tracking-wide text-zinc-200 outline-none transition-all hover:border-white/25 focus:border-white/40 cursor-pointer max-w-[116px] whitespace-nowrap"
               >
                 <option value="all">Logical View</option>
                 <option value="infrastructure">Infrastructure</option>

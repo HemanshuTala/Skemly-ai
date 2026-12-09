@@ -61,7 +61,7 @@ export function sanitizeAISyntax(raw: string): string {
     if (isFence || isHeader) continue;
 
     // A valid diagram line MUST contain at least one bracket, brace, parenthesis, arrow, or pipe
-    const hasSyntaxTokens = /[\[\{\(\]\}\)]|-->|->|==>|-\.\->|\|/.test(trimmed);
+    const hasSyntaxTokens = /[\[\{\(\]\}\)]|<-->|-->>|-->|->|==>|-\.\->|-\||\|/.test(trimmed);
     if (!hasSyntaxTokens) continue;
 
     validLines.push(trimmed);
@@ -271,7 +271,7 @@ export function parseSyntaxToGraph(syntax: string): ParsedGraph {
       }
 
       // Split comma-separated connections outside brackets: e.g. "A --> B, C --> D"
-      if ((trimmed.includes('-->') || trimmed.includes('-.->') || trimmed.includes('==>')) && trimmed.includes(',')) {
+      if ((trimmed.includes('-->') || trimmed.includes('<-->') || trimmed.includes('-->>') || trimmed.includes('-.->') || trimmed.includes('==>') || trimmed.includes('-|')) && trimmed.includes(',')) {
         const parts: string[] = [];
         let depth = 0;
         let current = '';
@@ -335,9 +335,9 @@ export function parseSyntaxToGraph(syntax: string): ParsedGraph {
   };
 
   lines.forEach((line) => {
-    // Check for edge connection patterns: -->, -- label -->, ==>, -.->, ->, -->|label|
+    // Check for edge connection patterns: -->, <--> , -->>, -- label -->, ==>, -.->, ->, -|, -->|label|
     const edgeMatch = line.match(
-      /^(.+?)\s*(?:--\s*(.+?)\s*-->|==\s*(.+?)\s*==>|-\.\s*(.+?)\s*\.->|(?:-->|==>|-\.->|->)\|([^|]+)\||==>|-\.->|-->|->|---)\s*(.+)$/
+      /^(.+?)\s*(?:--\s*(.+?)\s*-->|==\s*(.+?)\s*==>|-\.\s*(.+?)\s*\.->|(?:<-->|-->>|-->|==>|-\.->|->)\|([^|]+)\||<-->|-->>|==>|-\.->|-->|->|-\||---)\s*(.+)$/
     );
 
     if (edgeMatch) {
@@ -351,8 +351,9 @@ export function parseSyntaxToGraph(syntax: string): ParsedGraph {
       if (fromNode && toNode) {
         const style: any = { stroke: '#a1a1aa', strokeWidth: 2 };
         if (line.includes('==>')) style.strokeWidth = 3;
-        else if (line.includes('-.->') || line.includes('.->')) style.strokeDasharray = '6 4';
+        else if (line.includes('-.->') || line.includes('.->') || line.includes('-->>')) style.strokeDasharray = '6 4';
 
+        const isBidirectional = line.includes('<-->');
         const edgeId = `e-${fromNode.id}-${toNode.id}`;
         if (!edges.some((e) => e.source === fromNode.id && e.target === toNode.id)) {
           edges.push({
@@ -362,6 +363,9 @@ export function parseSyntaxToGraph(syntax: string): ParsedGraph {
             type: 'smoothstep',
             style,
             markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18, color: '#e4e4e7' },
+            ...(isBidirectional
+              ? { markerStart: { type: MarkerType.ArrowClosed, width: 18, height: 18, color: '#e4e4e7' } }
+              : {}),
             ...(label ? { label } : {}),
           });
         }

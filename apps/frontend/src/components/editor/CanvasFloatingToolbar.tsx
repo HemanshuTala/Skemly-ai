@@ -21,10 +21,10 @@ export const CanvasFloatingToolbar = React.memo(function CanvasFloatingToolbar({
   return (
     <div
       ref={toolbarRef}
-      className="export-ignore absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-50 animate-in fade-in slide-in-from-bottom-4 duration-700"
+      className="export-ignore pointer-events-none absolute inset-x-2 bottom-4 flex flex-wrap items-center justify-center gap-1.5 z-50"
     >
       {/* Tool Picker */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-[#111115]/95 border border-white/[0.09] backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,0.4)]">
+      <div className="pointer-events-auto flex items-center gap-1 p-1 rounded-xl bg-[#111115]/95 border border-white/[0.09] backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,0.4)]">
         <button
           type="button"
           onClick={() => setInteractionMode('select')}
@@ -58,7 +58,7 @@ export const CanvasFloatingToolbar = React.memo(function CanvasFloatingToolbar({
       </div>
 
       {/* Zoom & View Controls */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-[#111115]/95 border border-white/[0.09] backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,0.4)]">
+      <div className="pointer-events-auto flex items-center gap-1 p-1 rounded-xl bg-[#111115]/95 border border-white/[0.09] backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,0.4)]">
         <button
           type="button"
           onClick={() => reactFlowInstance?.zoomOut()}
@@ -68,7 +68,7 @@ export const CanvasFloatingToolbar = React.memo(function CanvasFloatingToolbar({
         >
           <ZoomOut className="w-4 h-4" />
         </button>
-        <div className="px-3 text-[11px] font-semibold tabular-nums text-white min-w-[3.5rem] text-center tracking-tighter">
+        <div className="px-2 text-[11px] font-semibold tabular-nums text-white min-w-[2.75rem] text-center tracking-tighter">
           {Math.round(zoom * 100)}%
         </div>
         <button
